@@ -1,0 +1,5 @@
+node_modules/
+data/subscribers.csv
+data/admin-token.txt
+.env
+.DS_Store

@@ -1,0 +1,16 @@
+# One-click deploy on Render (Blueprint). Needs a paid instance because the disk keeps sign-ups safe across restarts.
+services:
+  - type: web
+    name: nocturne-lab
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+    disk:
+      name: signups
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

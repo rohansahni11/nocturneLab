@@ -1,0 +1,22 @@
+{
+  "name": "nocturne-lab",
+  "version": "1.0.0",
+  "description": "Nocturne Lab website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "optimize": "node scripts/optimize-video.js",
+    "logos": "node scripts/prepare-logos.js && node scripts/make-icons.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "ffmpeg-static": "^5.3.0",
+    "sharp": "^0.35.5"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

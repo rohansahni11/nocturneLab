@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin — Nocturne Lab</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Subscriber export.">
+<meta name="theme-color" content="#ecebe3">
+<link rel="canonical" href="https://nocturnelab.in/admin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nocturne Lab">
+<meta property="og:title" content="Admin — Nocturne Lab">
+<meta property="og:description" content="Subscriber export.">
+<meta property="og:url" content="https://nocturnelab.in/admin">
+<meta property="og:image" content="https://nocturnelab.in/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="admin">
+<main id="main" class="admin">
+  <p class="kicker">Nocturne Lab / Admin</p>
+  <h1 class="display">Sign-ups</h1>
+  <p class="mono">Enter the admin token to download everyone who signed up for updates as a CSV (full name, contact number, email). Locally the token is in <b>data/admin-token.txt</b>; on a server it is the <b>ADMIN_TOKEN</b> environment variable.</p>
+  <label class="mono" for="token">Admin token</label>
+  <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="paste token">
+  <div class="admin__row">
+    <button class="btn btn--ink" id="dl" type="button">Download CSV</button>
+    <button class="btn btn--ghost" id="count" type="button">Count</button>
+    <button class="btn btn--ghost" id="local" type="button">Download this browser's local entries</button>
+  </div>
+  <p class="admin__msg" id="msg" role="status"></p>
+  <a class="mono" href="/">&larr; Back to site</a>
+</main>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var tok = $('#token'), msg = $('#msg');
+  try { tok.value = sessionStorage.getItem('nl_admin') || ''; } catch (e) {}
+  function say(t) { msg.textContent = t; }
+  function save() { try { sessionStorage.setItem('nl_admin', tok.value); } catch (e) {} }
+  function headers() { return { 'x-admin-token': tok.value.trim() }; }
+  function triggerDownload(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  $('#dl').onclick = function () {
+    save(); say('Fetching…');
+    fetch('/api/export.csv', { headers: headers() }).then(function (r) {
+      if (r.status === 401) throw new Error('Wrong token.');
+      if (!r.ok) throw new Error('Server returned ' + r.status);
+      return r.blob();
+    }).then(function (b) { triggerDownload(b, 'nocturne-lab-subscribers-' + new Date().toISOString().slice(0, 10) + '.csv'); say('Downloaded.'); })
+      .catch(function (e) { say(e.message); });
+  };
+  $('#count').onclick = function () {
+    save();
+    fetch('/api/subscribers/count', { headers: headers() }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? 'Wrong token.' : 'Server returned ' + r.status); return r.json(); })
+      .then(function (j) { say(j.count + ' sign-up' + (j.count === 1 ? '' : 's') + ' so far.'); }).catch(function (e) { say(e.message); });
+  };
+  function cell(v, phone) { var s = String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim(); if (/^[=+\-@\t]/.test(s) && !(phone && /^\+?[\d\s().-]+$/.test(s))) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  $('#local').onclick = function () {
+    var rows = []; try { rows = JSON.parse(localStorage.getItem('nl_local_subscribers') || '[]'); } catch (e) {}
+    if (!rows.length) return say('No local entries in this browser.');
+    var csv = '\uFEFFtimestamp,full_name,phone,email\n' + rows.map(function (r) { return [cell(r.timestamp), cell(r.full_name), cell(r.phone, true), cell(r.email)].join(','); }).join('\n') + '\n';
+    triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'nocturne-lab-local-entries.csv'); say(rows.length + ' local entries exported.');
+  };
+})();
+</script>
+</body>
+</html>
