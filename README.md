@@ -40,15 +40,24 @@ Or `curl -H "x-admin-token: <token>" http://localhost:3000/api/export.csv -o sig
 - The three `VIDEO-2026-*` phone clips are screen-recordings of another site, so they are not used on the site.
 - `npm run logos` re-trims the logos and regenerates favicon / social image.
 
-## Go live on nocturnelab.in
+## Go live for free (recommended): Cloudflare Pages + Google Sheet
 
-The domain is registered at Hostinger (nameservers currently `*.dns-parking.com`). The site needs a Node host so sign-ups can be stored:
+No server needed. The site is static (`public/`), and sign-ups are appended to a Google Sheet.
 
-1. **Host** — pick one:
-   - *Render*: push this folder to a GitHub repo → Render → New → Blueprint → select the repo (`render.yaml` is included; it adds a 1 GB disk for `data/` and generates `ADMIN_TOKEN`).
-   - *Any Docker host / VPS*: `docker build -t nocturne-lab . && docker run -d -p 80:3000 -e ADMIN_TOKEN=... -v nocturne-data:/app/data nocturne-lab`
-   - Variables: `ADMIN_TOKEN` (required in production), optional `PORT`, `DATA_DIR`.
-2. **Domain** — add `nocturnelab.in` and `www.nocturnelab.in` as custom domains in the host, then in Hostinger → Domains → DNS records, add the records the host shows (usually an `A`/`ALIAS` for the root and a `CNAME` for `www`). HTTPS is issued automatically.
-3. **Check** — open `https://nocturnelab.in/healthz` (should say `ok`), submit a test sign-up, then download the CSV from `/admin`.
+**A. Sign-ups → Google Sheet**
+1. Create a Google Sheet (e.g. "Nocturne Lab sign-ups").
+2. *Extensions → Apps Script* → replace the code with `google-apps-script/Code.gs` → Save.
+3. *Deploy → New deployment → Web app* · Execute as **Me** · Who has access **Anyone** → Deploy → authorise → copy the **Web app URL**.
+4. Paste that URL into `public/config.js` (`signupEndpoint`), commit and push.
+5. Export any time: Sheet → *File → Download → Comma-separated values (.csv)*.
 
-Health check: `/healthz`. Search engines: `robots.txt` and `sitemap.xml` are in `public/`.
+**B. Host the site**
+1. [Cloudflare](https://dash.cloudflare.com) (free) → *Workers & Pages → Create → Pages → Connect to Git* → pick the repo.
+2. Build command: *(none)* · Build output directory: `public` → Deploy.
+3. *Custom domains → Set up a domain* → `nocturnelab.in` (and `www`). Cloudflare asks you to switch the domain's nameservers to the two it gives you; do that at Hostinger (*Domains → nocturnelab.in → Nameservers*). HTTPS is automatic.
+
+## Alternative: paid Node server (Render, ~$7/mo)
+
+Keeps sign-ups on the server (`data/subscribers.csv`, `/admin` CSV download) and needs a persistent disk, so it is on Render's paid Starter plan.
+`render.yaml` is included: push to GitHub → Render → New → Blueprint → Apply, then add `nocturnelab.in` under *Settings → Custom Domains* and the DNS records Render shows.
+Leave `signupEndpoint` empty in `public/config.js` for this mode. Health check: `/healthz`.

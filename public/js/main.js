@@ -441,6 +441,14 @@
     btn.disabled = true;
     btn.textContent = 'Sending…';
     try {
+      // Static hosting: sign-ups go straight to a Google Sheet via an Apps Script web app (see google-apps-script/).
+      // The response is opaque (no-cors), so success means "the request left the browser".
+      const endpoint = (window.NL_CONFIG && window.NL_CONFIG.signupEndpoint) || '';
+      if (endpoint) {
+        await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data) });
+        showDone(form);
+        return;
+      }
       const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       if (res.status === 400) { const j = await res.json().catch(() => ({})); showErrors(form, j.errors || {}); return; }
       if (res.status === 429) { status.textContent = 'Too many attempts. Please try again in a minute.'; return; }
