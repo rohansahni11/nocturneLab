@@ -127,7 +127,11 @@ app.use(express.static(path.join(__dirname, 'public'), {
 }));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, '0.0.0.0', (err) => {
+  if (err) { // Express 5 hands listen errors (e.g. port already in use) to this callback
+    console.error(err.code === 'EADDRINUSE' ? `\n  Port ${PORT} is already in use. Stop the other server, or run: PORT=3001 npm start\n` : err);
+    process.exit(1);
+  }
   console.log(`\n  Nocturne Lab running → http://localhost:${PORT}`);
   console.log(`  Admin / CSV export  → http://localhost:${PORT}/admin`);
   console.log(`  Admin token         → ${process.env.ADMIN_TOKEN ? '(from ADMIN_TOKEN env)' : TOKEN_FILE}\n`);
