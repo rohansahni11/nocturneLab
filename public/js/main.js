@@ -158,8 +158,10 @@
       el.setAttribute('role', 'status');
       el.setAttribute('aria-label', 'Loading Nocturne Lab');
       el.innerHTML = `
-        <img class="loader__logo" src="/assets/logo/nocturne-chrome.webp" alt="Nocturne Lab">
+        <div class="loader__bg"></div>
+        <img class="loader__logo" src="/assets/logo/nocturne-chrome.webp" alt="Nocturne Lab" decoding="async">
         <div class="loader__bar"></div>
+        <div class="loader__count"><b>000</b>Initialising</div>
         <button class="loader__skip" type="button">Skip</button>`;
       document.body.append(el);
       root.classList.remove('is-covered');
@@ -185,24 +187,36 @@
 
       if (reduce) { setTimeout(done, 700); return; }
 
-      const T = 2900;
-      // the wordmark fades up, holds, then zooms through itself (origin sits on the "O")
-      const zoom = logo.animate([
-        { offset: 0, opacity: 0, transform: 'scale(.7)', easing: 'cubic-bezier(.2,.7,.2,1)' },
-        { offset: 0.26, opacity: 1, transform: 'scale(1)', easing: 'linear' },
-        { offset: 0.46, opacity: 1, transform: 'scale(1.06)', easing: 'cubic-bezier(.76,0,.92,.4)' },
-        { offset: 0.96, opacity: 1, transform: 'scale(40)' },
-        { offset: 1, opacity: 0, transform: 'scale(46)' },
-      ], { duration: T, fill: 'both' });
-      const fade = el.animate([
-        { offset: 0, backgroundColor: 'rgb(238,42,68)' },
-        { offset: 0.62, backgroundColor: 'rgb(238,42,68)' },
-        { offset: 0.9, backgroundColor: 'rgba(238,42,68,0)' },
-        { offset: 1, backgroundColor: 'rgba(238,42,68,0)' },
-      ], { duration: T, fill: 'both' });
-      const bar = $('.loader__bar', el).animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: T * 0.5, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' });
-      anims.push(zoom, fade, bar);
-      zoom.finished.then(done).catch(() => {});
+      const T = 2600;
+      const play = () => {
+        if (finished) return;
+        // wordmark fades up, holds, then zooms through itself (origin sits on the "O").
+        // Only transform/opacity are animated so it stays on the GPU.
+        const zoom = logo.animate([
+          { offset: 0, opacity: 0, transform: 'scale(.75)', easing: 'cubic-bezier(.2,.7,.2,1)' },
+          { offset: 0.24, opacity: 1, transform: 'scale(1)', easing: 'linear' },
+          { offset: 0.44, opacity: 1, transform: 'scale(1.05)', easing: 'cubic-bezier(.76,0,.92,.4)' },
+          { offset: 0.95, opacity: 1, transform: 'scale(26)' },
+          { offset: 1, opacity: 0, transform: 'scale(30)' },
+        ], { duration: T, fill: 'both' });
+        const fade = $('.loader__bg', el).animate([
+          { offset: 0, opacity: 1 }, { offset: 0.6, opacity: 1 }, { offset: 0.9, opacity: 0 }, { offset: 1, opacity: 0 },
+        ], { duration: T, fill: 'both' });
+        const bar = $('.loader__bar', el).animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: T * 0.5, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' });
+        anims.push(zoom, fade, bar);
+        const num = $('.loader__count b', el);
+        const t0 = performance.now();
+        const count = (now) => {
+          if (finished) return;
+          const k = Math.min(1, (now - t0) / (T * 0.5));
+          num.textContent = String(Math.round(k * 100)).padStart(3, '0');
+          if (k < 1) requestAnimationFrame(count);
+        };
+        requestAnimationFrame(count);
+        zoom.finished.then(done).catch(() => {});
+      };
+      // decode the image first so the opening frames don't stutter
+      if (logo.decode) logo.decode().then(play, play); else play();
     });
   }
 
@@ -355,6 +369,42 @@
       wrap.style.height = `${max + innerHeight}px`;
       readTarget(); current = target; apply();
     };
+
+    // --- other ways to move the strip: arrows, horizontal trackpad swipe, mouse drag ---
+    const panels = () => $$('.hpanel, .ecard', track);
+    const go = (dir) => {
+      if (!on) { track.scrollBy({ left: dir * Math.min(track.clientWidth * 0.8, 480), behavior: 'smooth' }); return; }
+      const padL = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      const stops = panels().map((p) => Math.min(max, Math.max(0, p.offsetLeft - padL)));
+      const to = dir > 0 ? (stops.find((t) => t > target + 6) ?? max) : ([...stops].reverse().find((t) => t < target - 6) ?? 0);
+      scrollTo({ top: wrap.offsetTop + to, behavior: 'smooth' });
+    };
+    $('[data-h-prev]', wrap)?.addEventListener('click', () => go(-1));
+    $('[data-h-next]', wrap)?.addEventListener('click', () => go(1));
+
+    sticky.addEventListener('wheel', (e) => {
+      if (!on || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      scrollBy({ top: e.deltaX, behavior: 'instant' });
+    }, { passive: false });
+
+    let drag = null;
+    sticky.addEventListener('pointerdown', (e) => {
+      if (!on || e.pointerType !== 'mouse' || e.button || e.target.closest('a, button, input')) return;
+      drag = { x: e.clientX, y: scrollY, moved: false };
+      sticky.setPointerCapture(e.pointerId);
+    });
+    sticky.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 4) return;
+      drag.moved = true;
+      sticky.classList.add('is-drag');
+      scrollTo({ top: drag.y - dx * 1.3, behavior: 'instant' });
+    });
+    const endDrag = () => { drag = null; sticky.classList.remove('is-drag'); };
+    sticky.addEventListener('pointerup', endDrag);
+    sticky.addEventListener('pointercancel', endDrag);
 
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', measure);

@@ -100,15 +100,18 @@ html.is-covered body::after {
 .loader {
   position: fixed; inset: 0; z-index: 9999;
   display: grid; place-items: center;
-  background: var(--red);
   overflow: hidden;
 }
+.loader__bg { position: absolute; inset: 0; background: var(--red); will-change: opacity; }
 .loader__logo {
+  position: relative;
   width: min(64vw, 760px);
   transform-origin: 24.5% 50%;
   will-change: transform, opacity;
-  filter: drop-shadow(0 20px 30px rgba(10, 10, 60, 0.35));
+  backface-visibility: hidden;
 }
+html.is-loading body::before { display: none; }
+html.is-loading .hero__shape, html.is-loading .hero__logo, html.is-loading .marquee__track { animation-play-state: paused; }
 .loader__skip {
   position: absolute; right: var(--pad); bottom: var(--pad);
   background: none; border: 0; color: var(--ink);
@@ -260,10 +263,10 @@ main { display: block; }
   position: relative; overflow: hidden; white-space: nowrap; user-select: none;
 }
 .marquee--ink { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.marquee__track { display: inline-flex; animation: marq 34s linear infinite; will-change: transform; }
+.marquee__track { display: inline-flex; width: max-content; animation: marq 34s linear infinite; will-change: transform; }
 .marquee:hover .marquee__track { animation-play-state: paused; }
 .marquee__item {
-  display: inline-flex; align-items: center; gap: clamp(18px, 3vw, 44px);
+  flex: none; display: inline-flex; align-items: center; gap: clamp(18px, 3vw, 44px);
   padding: 0.5em clamp(18px, 3vw, 44px) 0.5em 0;
   font: 800 clamp(1.5rem, 3.2vw, 3rem)/1 var(--f-display);
   letter-spacing: -0.03em; text-transform: uppercase;
@@ -334,14 +337,27 @@ main { display: block; }
 .hpanel--end h3 { font-size: clamp(2.6rem, 4.4vw, 4.6rem); }
 
 .hscroll__bar {
-  position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(16px, 3svh, 32px);
+  position: absolute; left: var(--pad); right: calc(var(--pad) + 124px); bottom: clamp(16px, 3svh, 32px);
   height: 2px; background: rgba(236, 235, 227, 0.2); display: none;
 }
 .hscroll__bar span { display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
 .hscroll.is-pinned .hscroll__bar { display: block; }
+.hscroll__nav { position: absolute; right: var(--pad); bottom: clamp(10px, 2.2svh, 24px); display: flex; gap: 8px; z-index: 3; }
+.hscroll__nav button {
+  width: 52px; height: 52px; display: grid; place-items: center;
+  background: transparent; color: var(--paper); border: 1px solid rgba(236, 235, 227, 0.4);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.hscroll__nav button:hover { background: var(--red); border-color: var(--red); color: var(--ink); }
+.hscroll__nav svg { width: 22px; height: 22px; }
+.hscroll.is-pinned .hscroll__sticky { cursor: grab; }
+.hscroll.is-pinned .hscroll__sticky.is-drag { cursor: grabbing; }
+.hscroll.is-pinned .hscroll__track { user-select: none; -webkit-user-select: none; }
+.hscroll.is-pinned .ecard video { pointer-events: none; }
 
 @media (max-width: 860px), (hover: none) {
-  .hscroll__sticky { padding-bottom: 40px; }
+  .hscroll__sticky { padding-bottom: 84px; }
+  .hscroll__bar { display: none; }
   .hscroll__track {
     width: auto; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--pad);
     height: min(74svh, 640px);

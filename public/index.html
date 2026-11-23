@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nocturne Lab — Music, art and people unite</title>
 <meta name="description" content="Nocturne Lab is an independent event organizer curating unconventional art and pioneering music at unique locations and venues.">
-<meta name="theme-color" content="#ecebe3">
+<meta name="theme-color" content="#05060a">
 <link rel="canonical" href="https://nocturnelab.in/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nocturne Lab">
@@ -20,7 +20,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(!s.getItem('nl_seen')){d.classList.add('is-loading','is-covered')}else if(s.getItem('nl_wipe')){d.classList.add('is-covered')}}catch(e){}})();</script>
+<link rel="preload" as="image" href="/assets/logo/nocturne-chrome.webp" type="image/webp">
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/tech.css">
 </head>
 <body data-page="home">
 <main id="main">
@@ -72,6 +74,10 @@
         </div>
       </div>
       <div class="hscroll__bar" aria-hidden="true"><span></span></div>
+      <div class="hscroll__nav">
+        <button type="button" data-h-prev aria-label="Previous event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12H4M10 5l-7 7 7 7"/></svg></button>
+        <button type="button" data-h-next aria-label="Next event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M14 5l7 7-7 7"/></svg></button>
+      </div>
     </div>
   </section>
 
@@ -88,5 +94,6 @@
 </main>
 <script src="/config.js"></script>
 <script src="/js/main.js"></script>
+<script src="/js/tech.js"></script>
 </body>
 </html>
