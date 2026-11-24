@@ -653,3 +653,34 @@
   initReels();
   initGallery();
 })();
+
+/* hover text scramble: letters glitch through random glyphs, then settle (links, buttons, mono labels) */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
+  const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
+  const SEL = '.nav__links a, .footer a, .footer button, .btn, .kicker a, a.mono, .contact a, .ccard a';
+  const run = new WeakMap();
+  const nodesOf = (el) => {
+    const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) out.push({ n, orig: n.nodeValue });
+    return out;
+  };
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const el = e.target.closest?.(SEL);
+    if (!el || el.contains(e.relatedTarget) || run.has(el)) return;
+    const nodes = nodesOf(el);
+    if (!nodes.length) return;
+    const t0 = performance.now(), D = 420;
+    run.set(el, 1);
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / D);
+      for (const { n, orig } of nodes) {
+        n.nodeValue = [...orig].map((c, i) => (/\s/.test(c) || i / orig.length < p ? c : GL[(Math.random() * GL.length) | 0])).join('');
+      }
+      if (p < 1) requestAnimationFrame(step);
+      else { nodes.forEach(({ n, orig }) => { n.nodeValue = orig; }); run.delete(el); }
+    };
+    requestAnimationFrame(step);
+  });
+})();
