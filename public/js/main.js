@@ -234,6 +234,34 @@
     els.forEach((e) => io.observe(e));
   }
 
+  /* hero tagline: words rise in line by line */
+  function initTagline() {
+    const el = $('.hero__tag');
+    if (!el || el.classList.contains('is-split')) return;
+    if (reduce) { el.classList.add('is-split'); return; }
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) nodes.push(n);
+    const words = [];
+    nodes.forEach((n) => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach((p) => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.append(p); return; }
+        const s = document.createElement('span');
+        s.className = 'tw'; s.textContent = p; words.push(s); frag.append(s);
+      });
+      n.replaceWith(frag);
+    });
+    let line = -1, top = null;
+    words.forEach((s) => {
+      const t = s.offsetTop;
+      if (top === null || Math.abs(t - top) > 6) { line++; top = t; }
+      s.style.setProperty('--l', line);
+    });
+    void el.offsetWidth;
+    el.classList.add('is-split');
+  }
+
   /* ----------------------------------------------------------- lazy video */
   let vio = null;
   function lazyVideos(scope = document) {
@@ -647,6 +675,7 @@
     root.classList.remove('is-covered');
     root.classList.add('is-ready');
     initReveal();
+    initTagline();
   };
   (showLoader ? runLoader() : Promise.resolve()).then(afterReady);
 
@@ -664,9 +693,10 @@
   initGallery();
 })();
 
-/* hover text scramble: letters glitch through random glyphs, then settle (links, buttons, mono labels) */
+/* text glitch: letters flicker through random glyphs, then settle. Runs on hover (links, buttons, mono labels)
+   and once on load for the top-right nav tabs. */
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
   const SEL = '.nav__links a, .footer a, .footer button, .btn, .kicker a, a.mono, .contact a, .ccard a';
   const run = new WeakMap();
@@ -675,14 +705,12 @@
     for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) out.push({ n, orig: n.nodeValue });
     return out;
   };
-  document.addEventListener('pointerover', (e) => {
-    if (e.pointerType && e.pointerType !== 'mouse') return;
-    const el = e.target.closest?.(SEL);
-    if (!el || el.contains(e.relatedTarget) || run.has(el)) return;
+  const glitch = (el, D = 600) => {
+    if (run.has(el)) return;
     const nodes = nodesOf(el);
     if (!nodes.length) return;
-    const t0 = performance.now(), D = 420;
     run.set(el, 1);
+    const t0 = performance.now();
     const step = (now) => {
       const p = Math.min(1, (now - t0) / D);
       for (const { n, orig } of nodes) {
@@ -692,5 +720,24 @@
       else { nodes.forEach(({ n, orig }) => { n.nodeValue = orig; }); run.delete(el); }
     };
     requestAnimationFrame(step);
-  });
+  };
+
+  if (matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const el = e.target.closest?.(SEL);
+      if (!el || el.contains(e.relatedTarget)) return;
+      glitch(el);
+    });
+  }
+
+  // once on load: the nav tabs glitch in one after another
+  const root = document.documentElement;
+  const onLoad = () => setTimeout(() => {
+    document.querySelectorAll('.nav__links a, .nav__cta').forEach((el, i) => setTimeout(() => glitch(el, 700), i * 110));
+  }, 300);
+  if (root.classList.contains('is-loading')) {
+    const mo = new MutationObserver(() => { if (!root.classList.contains('is-loading')) { mo.disconnect(); onLoad(); } });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  } else onLoad();
 })();

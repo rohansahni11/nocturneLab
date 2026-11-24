@@ -604,3 +604,9 @@ body.modal-open { overflow: hidden; }
 .hscroll.is-empty .hscroll__bar, .hscroll.is-empty .hscroll__nav, .hscroll.is-empty .hpanel__hint { display: none !important; }
 
 .marquee__sep { font-style: normal; font-weight: 400; opacity: 0.55; letter-spacing: -0.05em; }
+
+/* tagline: line-by-line entrance */
+.js .hero__tag:not(.is-split) { opacity: 0; }
+.hero__tag .tw { display: inline-block; opacity: 0; transform: translateY(0.5em); }
+.hero__tag.is-split .tw { animation: tw-in 0.8s var(--ease) both; animation-delay: calc(var(--l, 0) * 0.28s + 0.05s); }
+@keyframes tw-in { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
