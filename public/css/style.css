@@ -52,7 +52,8 @@ body::before {
 
 /* cover shown before JS takes over on first paint (loader / page wipe) */
 html.is-covered body::after {
-  content: ''; position: fixed; inset: 0; z-index: 9998; background: var(--red);
+  content: '\25A0\00a0 AN EXPERIENCE WHERE MUSIC, ART AND PEOPLE UNITE'; position: fixed; inset: 0; z-index: 9998; background: #000;
+  color: #fff; font: 500 12px/100vh var(--f-mono); letter-spacing: 0.08em; text-align: center;
 }
 
 /* ---------- type ---------- */
@@ -134,10 +135,12 @@ html.is-loading .hero__shape, html.is-loading .hero__logo, html.is-loading .marq
 }
 
 .wipe {
-  position: fixed; inset: 0; z-index: 9997; background: var(--red);
+  position: fixed; inset: 0; z-index: 9997; background: #000; color: #fff;
+  display: grid; place-items: center; font: 500 12px var(--f-mono); letter-spacing: 0.08em;
   transform: translateY(101%); pointer-events: none;
   transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
 }
+.wipe::before { content: '\25A0\00a0 AN EXPERIENCE WHERE MUSIC, ART AND PEOPLE UNITE'; }
 .wipe.is-in { transform: translateY(0); pointer-events: auto; }
 .wipe.is-out { transform: translateY(-101%); }
 .wipe.no-anim { transition: none; }
@@ -268,7 +271,7 @@ main { display: block; }
 
 /* ---------- marquee ---------- */
 .marquee {
-  background: var(--red); border-block: var(--line);
+  background: #000; color: #fff; border-block: 1px solid #000;
   position: relative; overflow: hidden; white-space: nowrap; user-select: none;
 }
 .marquee--ink { background: var(--ink); color: var(--paper); border-color: var(--ink); }
