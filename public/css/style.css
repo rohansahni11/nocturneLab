@@ -228,13 +228,13 @@ main { display: block; }
   position: relative; z-index: 2;
 }
 .hero__stage {
-  position: relative; display: grid; place-items: center; min-height: 34vh;
+  position: relative; display: grid; place-items: center; min-height: 26vh;
   --mx: 0px; --my: 0px;
 }
 .hero__stage h1 { width: 100%; display: grid; place-items: center; position: relative; z-index: 2; }
 .hero__logo {
   position: relative; z-index: 2;
-  width: min(94%, 1240px);
+  width: min(38%, 500px);
   transform: translate3d(var(--mx), var(--my), 0) rotate(-2deg);
   transition: transform 0.35s var(--ease);
   filter: drop-shadow(0 28px 34px rgba(30, 40, 140, 0.32));

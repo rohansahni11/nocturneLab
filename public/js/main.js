@@ -6,7 +6,7 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = document.documentElement;
   const page = document.body.dataset.page || '';
-  const EMAIL = 'nocturnelabllp@gmail.com';
+  const EMAIL = 'connect@nocturnelab.com';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = {
     get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
