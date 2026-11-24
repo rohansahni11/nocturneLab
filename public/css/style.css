@@ -120,7 +120,7 @@ html.is-covered body::after {
   backface-visibility: hidden;
 }
 html.is-loading body::before { display: none; }
-html.is-loading body::after { background: #000; color: transparent; }
+html.is-loading body::after { background: #fff; color: transparent; }
 html.is-loading .hero__shape, html.is-loading .hero__logo, html.is-loading .marquee__track { animation-play-state: paused; }
 .loader__skip {
   mix-blend-mode: difference; filter: invert(1);
@@ -565,7 +565,7 @@ body.modal-open { overflow: hidden; }
 .contact-frame p.lead { font: 500 clamp(16px, 1.8vw, 22px)/1.4 var(--f-display); max-width: 40ch; margin-bottom: 30px; }
 .contact-frame__actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .contact-frame .btn--ink { padding: 20px 28px; font-size: clamp(11px, 1.2vw, 14px); overflow-wrap: anywhere; }
-.contact-star { position: absolute; right: -4%; bottom: -14%; width: clamp(160px, 26vw, 380px); color: var(--red); opacity: 0.9; animation: spin 40s linear infinite; pointer-events: none; }
+.contact-star { position: absolute; right: -4%; bottom: -14%; width: clamp(160px, 26vw, 380px); color: var(--ink); opacity: 1; animation: spin 40s linear infinite; pointer-events: none; }
 .ccards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.8vw, 24px); padding: clamp(14px, 2.4vw, 32px) var(--pad) clamp(40px, 6vw, 90px); }
 .ccard { border: 1px solid var(--ink); background: #fff; padding: clamp(20px, 2.4vw, 34px); min-height: clamp(220px, 22vw, 300px); display: flex; flex-direction: column; justify-content: space-between; transition: background 0.3s, color 0.3s, transform 0.4s var(--ease); }
 .ccard:hover { background: var(--ink); color: var(--paper); transform: translateY(-4px); }
@@ -682,7 +682,6 @@ body.modal-open { overflow: hidden; }
 .strip { background: var(--ink); }
 .cta-band h2 { max-width: none; white-space: nowrap; font-size: clamp(1.6rem, 6.2vw, 7rem); }
 .cta-band h2 { white-space: normal; max-width: none; font-size: clamp(2.6rem, 7vw, 7rem); }
-.hpanel--intro h2 span { color: var(--ink); }
 
 /* rotating black star on the right of the closing red panel */
 .cta-band { position: relative; overflow: hidden; }
@@ -725,3 +724,14 @@ body.modal-open { overflow: hidden; }
 .ccard:hover { background-color: #fff; color: var(--paper); }
 .pillar:hover { background-color: transparent; color: var(--paper); }
 .ccard:hover, .pillar:hover { background-image: linear-gradient(var(--ink), var(--ink)); background-repeat: no-repeat; background-position: 0 100%; }
+.ccard { justify-content: flex-end; }
+
+/* "Get tickets" in the black next-event panel: white with black text, red with black text on hover */
+.hpanel--end .btn--ink {
+  background: #fff; color: #000; border: 1px solid #fff;
+  padding: 1.15em 1.9em; font-size: 14px; font-weight: 800; letter-spacing: 0.12em;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.hpanel--end .btn--ink:hover { background: var(--red); color: #000; border-color: var(--red); }
+.hpanel--intro h2 span { color: var(--ink); }
+.ccard, .ccard h3, .ccard p { text-transform: uppercase; }

@@ -156,7 +156,6 @@
       el.setAttribute('aria-label', 'Loading Nocturne Lab');
       el.innerHTML = `
         <div class="loader__bg"></div>
-        <div class="loader__txt"><i></i><span></span></div>
         <div class="loader__frame"><img class="loader__logo" src="/assets/logo/nocturne-chrome.webp" alt="Nocturne Lab" decoding="async"><b></b><b></b><b></b><b></b></div>
         <div class="loader__bar"></div>
         
@@ -185,36 +184,21 @@
 
       if (reduce) { setTimeout(done, 700); return; }
 
-      const T = 3600;
+      const T = 2600;
       const play = () => {
         if (finished) return;
-        // wordmark fades up, holds, then zooms through itself (origin sits on the "O").
-        // Only transform/opacity are animated so it stays on the GPU.
-        const bg = $('.loader__bg', el), frame = $('.loader__frame', el), txt = $('.loader__txt', el), bar = $('.loader__bar', el);
-        const line = 'AN EXPERIENCE WHERE MUSIC, ART AND PEOPLE UNITE';
-        const span = $('span', txt);
-        // phase 1 (black): mono line types in. phase 2 (white): bracketed logo grows to full size. phase 3: fades out.
-        const t0 = performance.now(), TYPE = 1100;
-        const type = (now) => {
-          if (finished) return;
-          const k = Math.min(1, (now - t0) / TYPE);
-          span.textContent = line.slice(0, Math.ceil(k * line.length));
-          if (k < 1) requestAnimationFrame(type);
-        };
-        requestAnimationFrame(type);
-        const ease = 'cubic-bezier(.7,0,.2,1)';
-        const bgA = bg.animate([{ offset: 0, background: '#000' }, { offset: 0.42, background: '#000' }, { offset: 0.46, background: '#fff' }, { offset: 1, background: '#fff' }], { duration: T, fill: 'both' });
-        const txtA = txt.animate([{ offset: 0, opacity: 1 }, { offset: 0.4, opacity: 1 }, { offset: 0.43, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: T, fill: 'both' });
+        // white screen: the chrome wordmark grows from small to its full size, holds, then the screen fades away.
+        // (The black screen is only used when moving between pages.) Only transform/opacity are animated.
+        const bg = $('.loader__bg', el), frame = $('.loader__frame', el);
         const zoom = frame.animate([
-          { offset: 0, opacity: 0, transform: 'scale(.1) rotate(-2deg)' },
-          { offset: 0.44, opacity: 0, transform: 'scale(.1) rotate(-2deg)', easing: ease },
-          { offset: 0.5, opacity: 1, transform: 'scale(.1) rotate(-2deg)', easing: ease },
-          { offset: 0.86, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
-          { offset: 0.94, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
+          { offset: 0, opacity: 0, transform: 'scale(.1) rotate(-2deg)', easing: 'cubic-bezier(.16,.8,.2,1)' },
+          { offset: 0.08, opacity: 1, transform: 'scale(.14) rotate(-2deg)', easing: 'cubic-bezier(.16,.8,.2,1)' },
+          { offset: 0.62, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
+          { offset: 0.9, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
           { offset: 1, opacity: 0, transform: 'scale(1) rotate(-2deg)' },
         ], { duration: T, fill: 'both' });
-        const wh = bg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.94 }, { opacity: 0 }], { duration: T, fill: 'both', composite: 'replace' });
-        anims.push(bgA, txtA, zoom, wh);
+        const wh = bg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: T, fill: 'both' });
+        anims.push(zoom, wh);
         zoom.finished.then(done).catch(() => {});
       };
       // decode the image first so the opening frames don't stutter
