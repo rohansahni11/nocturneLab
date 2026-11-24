@@ -221,7 +221,7 @@ main { display: block; }
   position: relative; overflow: hidden;
   min-height: 100svh;
   padding: calc(var(--nav-h) + 22px) var(--pad) var(--pad);
-  display: grid; grid-template-rows: auto 1fr auto; gap: 24px;
+  display: grid; grid-template-rows: 1fr auto; gap: 24px;
 }
 .hero__meta {
   display: flex; justify-content: space-between; gap: 16px;

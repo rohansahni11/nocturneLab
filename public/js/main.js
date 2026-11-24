@@ -698,14 +698,51 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
-  const SEL = '.nav__links a, .footer a, .footer button, .btn, .kicker a, a.mono, .contact a, .ccard a';
+  const TITLE = '.hero__tag, .about__tag, .phead h1, .hpanel--intro h2, .signup h2, .hero__text';
+  const SEL = '.nav__links a, .footer a, .footer button, .btn, .kicker a, a.mono, .contact a, .ccard a, ' + TITLE;
   const run = new WeakMap();
   const nodesOf = (el) => {
     const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) out.push({ n, orig: n.nodeValue });
     return out;
   };
+  // titles and body words: every letter is held to its own width so nothing moves while it scrambles
+  const glitchLocked = (el) => {
+    if (run.has(el)) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) texts.push(n);
+    if (!texts.length) return;
+    run.set(el, 1);
+    const chars = [], words = [];
+    texts.forEach((n) => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(part); return; }
+        const word = document.createElement('span');
+        word.style.cssText = 'display:inline-block;white-space:nowrap';
+        for (const c of part) {
+          const s = document.createElement('span');
+          s.style.cssText = 'display:inline-block;text-align:center';
+          s.textContent = c; word.append(s); chars.push({ s, c });
+        }
+        words.push(word); frag.append(word);
+      });
+      n.replaceWith(frag);
+    });
+    chars.forEach((o) => { o.w = o.s.getBoundingClientRect().width; });
+    chars.forEach((o) => { o.s.style.width = o.w + 'px'; });
+    const t0 = performance.now(), D = 700;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / D);
+      chars.forEach((o, i) => { o.s.textContent = i / chars.length < p ? o.c : GL[(Math.random() * GL.length) | 0]; });
+      if (p < 1) requestAnimationFrame(step);
+      else { words.forEach((word) => word.replaceWith(document.createTextNode(word.textContent))); el.normalize(); run.delete(el); }
+    };
+    requestAnimationFrame(step);
+  };
   const glitch = (el) => {
+    if (el.matches(TITLE)) return glitchLocked(el);
     if (run.has(el)) return;
     const nodes = nodesOf(el);
     if (!nodes.length) return;
