@@ -735,3 +735,52 @@
   }, { passive: true });
   document.addEventListener('mouseleave', () => { cur = null; });
 })();
+
+/* hero text: letters scramble once on load, then settle. Each letter is held to its own width, so nothing moves. */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
+  const root = document.documentElement;
+  const scrambleOnce = (el, D) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) texts.push(n);
+    if (!texts.length) return;
+    const chars = [], words = [];
+    texts.forEach((n) => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(part); return; }
+        const word = document.createElement('span');
+        word.style.cssText = 'display:inline-block;white-space:nowrap';
+        for (const c of part) {
+          const s = document.createElement('span');
+          s.style.cssText = 'display:inline-block;text-align:center';
+          s.textContent = c; word.append(s); chars.push({ s, c });
+        }
+        words.push(word); frag.append(word);
+      });
+      n.replaceWith(frag);
+    });
+    chars.forEach((o) => { o.w = o.s.getBoundingClientRect().width; });
+    chars.forEach((o) => { o.s.style.width = o.w + 'px'; });
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / D);
+      chars.forEach((o, i) => { o.s.textContent = i / chars.length < p ? o.c : GL[(Math.random() * GL.length) | 0]; });
+      if (p < 1) requestAnimationFrame(step);
+      else { words.forEach((word) => word.replaceWith(document.createTextNode(word.textContent))); el.normalize(); }
+    };
+    requestAnimationFrame(step);
+  };
+  const go = () => {
+    [['.hero__tag', 1100, 0], ['.hero__text', 900, 250], ['.hero .btn', 700, 450]].forEach(([sel, D, delay]) => {
+      document.querySelectorAll(sel).forEach((el, i) => setTimeout(() => scrambleOnce(el, D), delay + i * 120));
+    });
+  };
+  const start = () => setTimeout(go, 150);
+  if (root.classList.contains('is-loading')) {
+    const mo = new MutationObserver(() => { if (!root.classList.contains('is-loading')) { mo.disconnect(); start(); } });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  } else start();
+})();
