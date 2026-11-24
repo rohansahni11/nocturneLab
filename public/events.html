@@ -26,16 +26,26 @@
 <body data-page="events">
 <main id="main" class="page">
 
-  <section class="phead">
-    <p class="kicker" data-reveal>Nocturne Lab / Events</p>
+  <section class="phead phead--sm phead--plain">
+    <p class="kicker" data-reveal><span class="kicker__brand">Nocturne Lab /</span> Events</p>
     <h1 class="display" data-reveal style="--d:.05s">Events<em>.</em></h1>
-    <p class="phead__lead" data-reveal style="--d:.1s">Dates, venues and ticket links drop here. Sign up to get updates and ticket drops.</p>
+    <p class="phead__lead" data-reveal style="--d:.1s">Dates, venues and ticket links drop here.</p>
   </section>
 
   <section class="elist" data-events-list aria-label="Upcoming events"></section>
 
-  <section class="cta-band">
-    <h2 class="display">Get the next drop</h2>
+  <section class="events-end" aria-label="Next event">
+    <div class="hpanel hpanel--end">
+      <span class="mono">[ Next ]</span>
+      <h3 class="display">Don't miss the next one</h3>
+      <div>
+        <button class="btn btn--ink" type="button" data-open-signup>Get tickets</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band cta-band--sm">
+    <h2 class="display">See you on the<br>next one.</h2>
     <button class="btn btn--ink" type="button" data-open-signup>Sign up for updates</button>
   </section>
 

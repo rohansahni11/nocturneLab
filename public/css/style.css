@@ -388,7 +388,7 @@ main { display: block; }
   display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 6vw, 110px);
   align-items: start; overflow: hidden;
 }
-.signup__star { position: absolute; width: clamp(180px, 28vw, 420px); color: var(--red); right: -6%; top: -8%; opacity: 0.95; animation: spin 40s linear infinite; pointer-events: none; }
+.signup__star { position: absolute; width: clamp(180px, 28vw, 420px); color: var(--red); right: -6%; top: 16%; opacity: 0.95; animation: spin 40s linear infinite; pointer-events: none; }
 .signup > *:not(.signup__star) { position: relative; z-index: 1; }
 .signup h2 { font-size: clamp(3.2rem, 8.4vw, 9rem); margin: 18px 0 26px; }
 .signup__sub { text-transform: uppercase; font-size: clamp(11.2px, 0.98vw, 14px); color: #c9c9c9; max-width: 36ch; }
@@ -567,7 +567,7 @@ body.modal-open { overflow: hidden; }
 .contact-frame .btn--ink { padding: 20px 28px; font-size: clamp(11px, 1.2vw, 14px); overflow-wrap: anywhere; }
 .contact-star { position: absolute; right: -4%; bottom: -14%; width: clamp(160px, 26vw, 380px); color: var(--red); opacity: 0.9; animation: spin 40s linear infinite; pointer-events: none; }
 .ccards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.8vw, 24px); padding: clamp(14px, 2.4vw, 32px) var(--pad) clamp(40px, 6vw, 90px); }
-.ccard { border: 1px solid var(--ink); background: #f6f4ee; padding: clamp(20px, 2.4vw, 34px); min-height: clamp(220px, 22vw, 300px); display: flex; flex-direction: column; justify-content: space-between; transition: background 0.3s, color 0.3s, transform 0.4s var(--ease); }
+.ccard { border: 1px solid var(--ink); background: #fff; padding: clamp(20px, 2.4vw, 34px); min-height: clamp(220px, 22vw, 300px); display: flex; flex-direction: column; justify-content: space-between; transition: background 0.3s, color 0.3s, transform 0.4s var(--ease); }
 .ccard:hover { background: var(--ink); color: var(--paper); transform: translateY(-4px); }
 .ccard small { font: 400 13px var(--f-display); opacity: 0.7; }
 .ccard h3 { font: 800 clamp(1.7rem, 2.6vw, 2.5rem)/1 var(--f-display); letter-spacing: -0.02em; text-transform: uppercase; margin-bottom: 14px; }
@@ -679,3 +679,49 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 860px) { .about { grid-template-columns: minmax(0, 1fr); } .about__media { max-width: 420px; } }
 
 .tg { display: inline-block; white-space: nowrap; }
+.strip { background: var(--ink); }
+.cta-band h2 { max-width: none; white-space: nowrap; font-size: clamp(1.6rem, 6.2vw, 7rem); }
+.cta-band h2 { white-space: normal; max-width: none; font-size: clamp(2.6rem, 7vw, 7rem); }
+.hpanel--intro h2 span { color: var(--ink); }
+
+/* rotating black star on the right of the closing red panel */
+.cta-band { position: relative; overflow: hidden; }
+.cta-band__star { width: clamp(90px, 15vw, 210px); color: var(--ink); flex: none; animation: spin 18s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cta-band__star { animation: none; } }
+/* very big star, bleeding off the right edge of the red panel */
+.cta-band__star { position: absolute; right: clamp(-120px, -6vw, -40px); top: 50%; translate: 0 -50%; width: clamp(170px, 24vw, 380px); }
+.cta-band h2 { position: relative; z-index: 1; }
+
+/* black star: sits in the panel's flow on the right, exactly as tall as the two-line heading (never bigger than the text) */
+.cta-band { --cta-fs: clamp(2.6rem, 7vw, 7rem); }
+.cta-band h2 { font-size: var(--cta-fs); line-height: 0.92; }
+.cta-band__star { position: static; translate: none; width: calc(var(--cta-fs) * 1.84); height: calc(var(--cta-fs) * 1.84); margin-right: clamp(0px, 2vw, 28px); right: auto; top: auto; }
+.cta-band--sm { --cta-fs: clamp(1.8rem, 4.4vw, 4.4rem); }
+
+/* events page: the black "Don't miss the next one" panel, same look as in the homepage events strip */
+.events-end { padding: clamp(24px, 4vw, 56px) var(--pad); }
+.events-end .hpanel--end { aspect-ratio: 3 / 4; min-height: 0; width: clamp(260px, 30vw, 440px); }
+
+/* events header: normal heading size, black full stop */
+.phead--plain h1 { font-size: clamp(2.2rem, 4.6vw, 4.4rem); }
+.phead--plain h1 em { color: var(--ink); }
+.kicker__brand { color: var(--ink); }
+
+.lead--caps { text-transform: uppercase; }
+
+/* contact page mail button: envelope icon + the same Helvetica @ as the footer */
+.contact-mail { display: inline-flex; align-items: center; gap: 10px; }
+.contact-mail svg { width: 1.2em; height: 1.2em; flex: none; }
+.contact-mail > span { white-space: nowrap; }
+.contact-mail .at { font-family: Helvetica, 'Helvetica Neue', Arial, sans-serif; font-weight: 400; font-size: 1em; letter-spacing: 0; margin: 0; padding: 0; }
+
+/* hover: the black fills in from the bottom (same on the contact cards and the four boxes below them) */
+.ccard, .pillar {
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 0;
+  transition: background-size 0.5s var(--ease), color 0.35s var(--ease), transform 0.4s var(--ease);
+}
+.ccard:hover, .pillar:hover { background-size: 100% 100%; transform: none; }
+.ccard:hover { background-color: #fff; color: var(--paper); }
+.pillar:hover { background-color: transparent; color: var(--paper); }
+.ccard:hover, .pillar:hover { background-image: linear-gradient(var(--ink), var(--ink)); background-repeat: no-repeat; background-position: 0 100%; }

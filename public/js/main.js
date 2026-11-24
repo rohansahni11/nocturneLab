@@ -22,7 +22,7 @@
     ['home', '/', 'Home'],
     ['about', '/about', 'About'],
     ['events', '/events', 'Events'],
-    ['gallery', '/gallery', 'Gallery'],
+    ['media', '/media', 'Media'],
     ['contact', '/contact', 'Contact'],
   ];
 
@@ -349,62 +349,111 @@
   let fitTimer;
   addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitters.forEach((f) => f()), 150); });
   /* About page: find the text-block width at which the tagline and both paragraphs all fill their lines almost
-     completely, then justify them, so the three blocks together form one clean rectangle. */
+     completely, then justify them, so the three blocks together form one clean rectangle.
+     Word widths are measured once; every width / size / spacing candidate is then scored with plain arithmetic
+     (greedy line wrapping), so the search costs a few milliseconds instead of thousands of page layouts. */
   function rectFit() {
     const grid = $('.about'), tag = $('.about__tag'), box = $('.about__copy');
     if (!grid || !tag || !box) return;
     if (matchMedia('(max-width: 860px)').matches) { fitText([tag], '.tw', 0.8, 0.75, 1.35, true); fitText($$('p', box), '.cw'); return; }
-    const items = [{ el: tag, sel: '.tw', kMin: 0.8, kMax: 1.25 }, ...$$('p', box).map((el) => ({ el, sel: '.cw', kMin: 0.85, kMax: 1.2 }))];
-    const lineFills = (p, sel) => {
-      const words = $$(sel, p);
-      if (!words.length) return null;
-      const left = p.offsetLeft, w = p.offsetWidth, lines = [];
-      words.forEach((el) => {
-        const top = Math.round(el.offsetTop / 4);
-        const right = (el.offsetLeft + el.offsetWidth - left) / w;
-        const l = lines[lines.length - 1];
-        if (l && l.top === top) l.right = Math.max(l.right, right); else lines.push({ top, right });
+    const defs = [{ el: tag, sel: '.tw', kMin: 0.8, kMax: 1.25, lsMax: 0.08 }, ...$$('p', box).map((el) => ({ el, sel: '.cw', kMin: 0.85, kMax: 1.2, lsMax: 0.04 }))];
+    const lsList = (max) => { const out = []; for (let v = -0.02; v <= max + 1e-9; v += 0.005) out.push(Math.round(v * 1000) / 1000); return out; };
+
+    const measure = () => {
+      // one clean layout pass: natural widths of every word (or glued word+punctuation group)
+      grid.style.gridTemplateColumns = '';
+      defs.forEach((d) => { const p = d.el; p.style.fontSize = ''; p.style.letterSpacing = ''; p.style.textAlign = 'left'; p.style.textAlignLast = 'left'; });
+      defs.forEach((d) => {
+        const p = d.el;
+        d.base = parseFloat(getComputedStyle(p).fontSize);
+        const seen = new Set(), units = [];
+        $$(d.sel, p).forEach((w) => {
+          const u = w.closest('.tg') || w;
+          if (seen.has(u)) return;
+          seen.add(u);
+          units.push({ w: u.offsetWidth, n: u.textContent.length });
+        });
+        d.units = units;
+        // width of a real space: the gap between neighbouring words on one (left-aligned) line
+        const gaps = [];
+        const ws = $$(d.sel, p);
+        for (let i = 1; i < ws.length; i++) {
+          const a = ws[i - 1], b = ws[i];
+          if (a.offsetTop === b.offsetTop && b.offsetLeft > a.offsetLeft) gaps.push(b.offsetLeft - (a.offsetLeft + a.offsetWidth));
+        }
+        gaps.sort((x, y) => x - y);
+        d.space = gaps.length ? Math.max(2, gaps[gaps.length >> 1]) : 0.28 * d.base;
       });
-      return lines.map((l) => l.right);
     };
-    const settle = (it) => {
-      const p = it.el;
-      p.style.fontSize = ''; p.style.letterSpacing = ''; p.style.textAlign = 'left'; p.style.textAlignLast = 'left';
-      const base = parseFloat(getComputedStyle(p).fontSize);
+
+    // score = fill of the emptiest line (1 = every line completely full); null if a word is wider than the block
+    const score = (d, W, k, ls) => {
+      const sp = k * (d.space + ls * d.base);
+      const lim = W * 0.985; // safety margin: measured widths are rounded to whole pixels
+      let line = 0, minFill = 1, lines = 0;
+      for (let i = 0; i < d.units.length; i++) {
+        const u = d.units[i], w = k * (u.w + ls * d.base * u.n);
+        if (w > lim) return null;
+        if (line === 0) line = w;
+        else if (line + sp + w <= lim) line += sp + w;
+        else { minFill = Math.min(minFill, line / W); line = w; lines++; }
+      }
+      minFill = Math.min(minFill, line / W);
+      return minFill;
+    };
+    const bestFor = (d, W) => {
       let best = null;
-      search:
-      for (let k = it.kMin; k <= it.kMax; k += 0.02) {
-        for (const ls of [0, 0.01, -0.01, 0.02]) {
-          p.style.fontSize = (base * k).toFixed(2) + 'px';
-          p.style.letterSpacing = ls + 'em';
-          const f = lineFills(p, it.sel);
-          if (!f || !f.every((x) => x <= 1.001)) continue;
-          const score = Math.min(...f);
-          if (best === null || score > best.score + 1e-6 || (Math.abs(score - best.score) < 1e-6 && Math.abs(k - 1) < Math.abs(best.k - 1))) best = { k, ls, score };
-          if (best.score >= 0.95) break search;
+      for (let k = d.kMin; k <= d.kMax + 1e-9; k += 0.01) {
+        for (const ls of d.lsList || (d.lsList = lsList(d.lsMax))) {
+          const s = score(d, W, k, ls);
+          if (s === null) continue;
+          if (best === null || s > best.s + 1e-6 || (Math.abs(s - best.s) < 1e-6 && Math.abs(k - 1) < Math.abs(best.k - 1))) best = { k, ls, s };
         }
       }
-      if (best) { p.style.fontSize = (base * best.k).toFixed(2) + 'px'; p.style.letterSpacing = best.ls + 'em'; }
-      else { p.style.fontSize = ''; p.style.letterSpacing = ''; }
-      p.style.textAlign = ''; p.style.textAlignLast = 'justify';
-      return { best, base };
+      return best;
     };
+
     const run = () => {
       if (matchMedia('(max-width: 860px)').matches) { grid.style.gridTemplateColumns = ''; return; }
-      const avail = grid.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(grid).paddingLeft || 0);
-      const widths = [];
-      for (let w = Math.min(avail, 980); w >= 640; w -= 60) widths.push(Math.round(w));
+      measure();
+      const cs = getComputedStyle(grid);
+      const avail = grid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       let top = null;
-      widths.forEach((w) => {
-        grid.style.gridTemplateColumns = 'minmax(0, ' + w + 'px)';
-        const sc = items.map((it) => { const r = settle(it); return r.best ? r.best.score : 0; });
-        const total = Math.min(...sc);
-        if (top === null || total > top.total + 0.005) top = { w, total };
+      for (let W = Math.min(avail, 980); W >= 600; W -= 10) {
+        const picks = defs.map((d) => bestFor(d, W));
+        if (picks.some((p) => !p)) continue;
+        const total = Math.min(...picks.map((p) => p.s));
+        if (top === null || total > top.total + 0.003) top = { W, total, picks };
+      }
+      if (!top) return;
+      grid.style.gridTemplateColumns = 'minmax(0, ' + Math.round(top.W) + 'px)';
+      defs.forEach((d, i) => {
+        const p = d.el, pick = top.picks[i];
+        p.style.fontSize = (d.base * pick.k).toFixed(2) + 'px';
+        p.style.letterSpacing = pick.ls + 'em';
+        p.style.textAlign = ''; p.style.textAlignLast = 'justify';
       });
-      grid.style.gridTemplateColumns = 'minmax(0, ' + top.w + 'px)';
-      items.forEach(settle);
+      // the browser can wrap a hair earlier than the arithmetic predicted: if a block ends in a stubby last line,
+      // tighten its letter-spacing a little until the real layout agrees with the plan
+      defs.forEach((d, i) => {
+        const p = d.el, pick = top.picks[i];
+        const lastFill = () => {
+          const ws = $$(d.sel, p), last = ws[ws.length - 1];
+          const first = ws.find((w) => w.offsetTop === last.offsetTop);
+          return (last.offsetLeft + last.offsetWidth - first.offsetLeft) / p.offsetWidth;
+        };
+        let ls = pick.ls, tries = 0;
+        while (lastFill() < 0.45 && tries++ < 10) { ls -= 0.01; p.style.letterSpacing = ls + 'em'; }
+      });
+      // safety: if the real layout disagrees (a line overflows), fall back to plain left-aligned text
+      defs.forEach((d) => {
+        const p = d.el;
+        const wr = $$(d.sel, p).some((w) => w.offsetLeft + w.offsetWidth - p.offsetLeft > p.offsetWidth + 1);
+        if (wr) { p.style.fontSize = ''; p.style.letterSpacing = ''; p.style.textAlign = 'left'; p.style.textAlignLast = 'left'; }
+      });
     };
-    run();
+    // measure only once the web fonts are in, otherwise the widths are those of the fallback font
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
     fitters.push(run);
   }
 
@@ -513,7 +562,7 @@
       lazyVideos(track);
     }
     if (list) {
-      list.innerHTML = events.length ? events.map(eventRow).join('') : '<p class="empty">New dates are on the way. Sign up and you will hear first.</p>';
+      list.innerHTML = events.length ? events.map(eventRow).join('') : '';
       initReveal();
     }
     return events.length;
@@ -783,7 +832,7 @@
     lb.className = 'lightbox';
     lb.setAttribute('role', 'dialog');
     lb.setAttribute('aria-modal', 'true');
-    lb.setAttribute('aria-label', 'Gallery viewer');
+    lb.setAttribute('aria-label', 'Media viewer');
     lb.innerHTML = '<button class="lightbox__close" type="button" aria-label="Close">&times;</button><button class="lightbox__prev" type="button" aria-label="Previous">&larr;</button><button class="lightbox__next" type="button" aria-label="Next">&rarr;</button><div class="lightbox__stage"></div><p class="lightbox__cap"></p>';
     document.body.append(lb);
     const stage = $('.lightbox__stage', lb);

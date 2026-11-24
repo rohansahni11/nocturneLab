@@ -1,6 +1,6 @@
 # Nocturne Lab — website
 
-Pages: **Home · About · Events · Gallery · Contact** (+ `/admin` for the sign-up CSV).
+Pages: **Home · About · Events · Media · Contact** (+ `/admin` for the sign-up CSV).
 Plain HTML/CSS/JS front end, one tiny Express server for the sign-up form.
 
 ## Run it
@@ -29,7 +29,7 @@ Or `curl -H "x-admin-token: <token>" http://localhost:3000/api/export.csv -o sig
 | --- | --- |
 | Events (home carousel + Events page) | `public/data/events.json` — the four entries are **placeholders** (no dates/venues yet). Add `"date": "2026-12-05"`, `"venue"`, `"city"`, `"ticketUrl"` and they update everywhere. |
 | About / Contact copy | `public/about.html`, `public/contact.html` |
-| Reels shown on About + Gallery | `public/data/media.json` and `public/assets/video/` |
+| Reels shown on About + Media | `public/data/media.json` and `public/assets/video/` |
 | Colours / type | CSS variables at the top of `public/css/style.css` |
 
 ## Assets

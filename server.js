@@ -118,6 +118,7 @@ app.get('/api/export.csv', requireAdmin, (req, res) => {
 app.get('/api/subscribers/count', requireAdmin, (req, res) => res.json({ count: seen.size }));
 
 // Media is cached for a week; code/markup/data always revalidate so edits show up immediately.
+app.get(['/gallery', '/gallery.html'], (req, res) => res.redirect(301, '/media'));
 app.use(express.static(path.join(__dirname, 'public'), {
   extensions: ['html'],
   setHeaders(res, file) {
