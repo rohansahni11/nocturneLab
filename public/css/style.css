@@ -287,7 +287,7 @@ main { display: block; }
 @keyframes marq { to { transform: translateX(-50%); } }
 
 /* ---------- HORIZONTAL EVENTS ---------- */
-.hscroll { position: relative; background: var(--ink); color: var(--paper); }
+.hscroll { position: relative; background: #fff; color: var(--ink); }
 .hscroll__sticky { position: relative; padding: calc(var(--nav-h) + 12px) 0 0; }
 .hscroll.is-pinned .hscroll__sticky {
   position: sticky; top: 0; height: 100svh; overflow: hidden;
@@ -350,14 +350,14 @@ main { display: block; }
 
 .hscroll__bar {
   position: absolute; left: var(--pad); right: calc(var(--pad) + 124px); bottom: clamp(16px, 3svh, 32px);
-  height: 2px; background: rgba(236, 235, 227, 0.2); display: none;
+  height: 2px; background: rgba(11, 11, 13, 0.15); display: none;
 }
 .hscroll__bar span { display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
 .hscroll.is-pinned .hscroll__bar { display: block; }
 .hscroll__nav { position: absolute; right: var(--pad); bottom: clamp(10px, 2.2svh, 24px); display: flex; gap: 8px; z-index: 3; }
 .hscroll__nav button {
   width: 52px; height: 52px; display: grid; place-items: center;
-  background: transparent; color: var(--paper); border: 1px solid rgba(236, 235, 227, 0.4);
+  background: transparent; color: var(--ink); border: 1px solid rgba(11, 11, 13, 0.4);
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 .hscroll__nav button:hover { background: var(--red); border-color: var(--red); color: var(--ink); }
