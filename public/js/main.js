@@ -234,7 +234,7 @@
 
   /* hero tagline: words rise in line by line */
   function initTagline() {
-    const el = $('.hero__tag');
+    const el = $('.hero__tag, .about__tag');
     if (!el || el.classList.contains('is-split')) return;
     if (reduce) { el.classList.add('is-split'); return; }
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
@@ -246,9 +246,20 @@
         if (!p) return;
         if (/^\s+$/.test(p)) { frag.append(p); return; }
         const s = document.createElement('span');
-        s.className = 'tw'; s.textContent = p; words.push(s); frag.append(s);
+        s.className = 'tw'; s.textContent = p; words.push(s);
+        // punctuation that touches the previous word (e.g. the comma after "music") must never wrap onto its own line
+        if (!frag.firstChild && n.previousSibling && n.previousSibling.nodeType === 1 && !/^\s/.test(n.nodeValue)) s.dataset.glue = '1';
+        frag.append(s);
       });
       n.replaceWith(frag);
+    });
+    words.filter((s) => s.dataset.glue).forEach((s) => {
+      const prev = s.previousSibling;
+      if (!prev) return;
+      const g = document.createElement('span');
+      g.className = 'tg';
+      s.parentNode.insertBefore(g, prev);
+      g.append(prev, s);
     });
     let line = -1, top = null;
     words.forEach((s) => {
@@ -258,6 +269,147 @@
     });
     void el.offsetWidth;
     el.classList.add('is-split');
+    fitText([el], '.tw', 0.8, 0.75, 1.35, true);
+    if (el.classList.contains('about__tag')) rectFit();
+  }
+
+  /* about copy: words start spread apart and slide into place, one sentence after another */
+  function initCopyAnim() {
+    const box = $('.about__copy');
+    if (!box) return;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    let s = 0;
+    $$('p', box).forEach((p) => {
+      const text = p.textContent.trim().replace(/\s+/g, ' ');
+      p.textContent = '';
+      (text.match(/[^.!?:]+[.!?:]?\s*/g) || [text]).forEach((sent) => {
+        const words = sent.trim().split(' ');
+        const wrap = document.createElement('span');
+        wrap.className = 'cs';
+        words.forEach((w, i) => {
+          const sp = document.createElement('span');
+          sp.className = 'cw'; sp.textContent = w;
+          sp.style.setProperty('--i', i); sp.style.setProperty('--n', words.length); sp.style.setProperty('--s', s);
+          wrap.append(sp, document.createTextNode(' '));
+        });
+        p.append(wrap);
+        s++;
+      });
+    });
+    box.classList.add('has-cw');
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { box.classList.add('cw-in'); io.disconnect(); } }, { threshold: 0.25 }).observe(box);
+  }
+
+  /* Rectangular text blocks: for each element, pick the tiny size / letter-spacing tweak whose lines fill the
+     width best, then justify it (last line too), so it forms a clean rectangle without stretched gaps. */
+  const fitters = [];
+  function fitText(els, wordSel, minScore = 0.82, kMin = 0.85, kMax = 1.2, strict = false) {
+    const lineFills = (p) => {
+      const words = $$(wordSel, p);
+      if (!words.length) return null;
+      const left = p.offsetLeft, w = p.offsetWidth, lines = [];
+      words.forEach((el) => {
+        const top = Math.round(el.offsetTop / 4);
+        const right = (el.offsetLeft + el.offsetWidth - left) / w;
+        const l = lines[lines.length - 1];
+        if (l && l.top === top) l.right = Math.max(l.right, right); else lines.push({ top, right });
+      });
+      return lines.map((l) => l.right);
+    };
+    const run = () => {
+      els.forEach((p) => {
+        p.style.fontSize = ''; p.style.letterSpacing = ''; p.style.textAlignLast = 'left'; p.style.textAlign = 'left';
+        const base = parseFloat(getComputedStyle(p).fontSize);
+        let best = null;
+        search:
+        for (let k = kMin; k <= kMax; k += 0.005) {
+          for (const ls of [0, 0.005, -0.005, 0.01, -0.01, 0.015, 0.02, -0.015, 0.03, 0.04]) {
+            p.style.fontSize = (base * k).toFixed(2) + 'px';
+            p.style.letterSpacing = ls + 'em';
+            const f = lineFills(p);
+            if (!f) continue;
+            const score = Math.min(...f);
+            if (f.every((x) => x <= 1.001) && (best === null || score > best.score + 1e-6 || (Math.abs(score - best.score) < 1e-6 && Math.abs(k - 1) < Math.abs(best.k - 1)))) best = { k, ls, score };
+            if (best && best.score >= 0.965) break search;
+          }
+        }
+        p.style.textAlign = '';
+        if (best) {
+          p.style.fontSize = (base * best.k).toFixed(2) + 'px';
+          p.style.letterSpacing = best.ls + 'em';
+          p.style.textAlignLast = best.score >= minScore ? 'justify' : 'left';
+          if (strict && best.score < minScore) p.style.textAlign = 'left';
+        } else { p.style.fontSize = ''; p.style.letterSpacing = ''; }
+      });
+    };
+    run();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    fitters.push(run);
+  }
+  let fitTimer;
+  addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitters.forEach((f) => f()), 150); });
+  /* About page: find the text-block width at which the tagline and both paragraphs all fill their lines almost
+     completely, then justify them, so the three blocks together form one clean rectangle. */
+  function rectFit() {
+    const grid = $('.about'), tag = $('.about__tag'), box = $('.about__copy');
+    if (!grid || !tag || !box || matchMedia('(max-width: 860px)').matches) return;
+    const items = [{ el: tag, sel: '.tw', kMin: 0.8, kMax: 1.25 }, ...$$('p', box).map((el) => ({ el, sel: '.cw', kMin: 0.85, kMax: 1.2 }))];
+    const lineFills = (p, sel) => {
+      const words = $$(sel, p);
+      if (!words.length) return null;
+      const left = p.offsetLeft, w = p.offsetWidth, lines = [];
+      words.forEach((el) => {
+        const top = Math.round(el.offsetTop / 4);
+        const right = (el.offsetLeft + el.offsetWidth - left) / w;
+        const l = lines[lines.length - 1];
+        if (l && l.top === top) l.right = Math.max(l.right, right); else lines.push({ top, right });
+      });
+      return lines.map((l) => l.right);
+    };
+    const settle = (it) => {
+      const p = it.el;
+      p.style.fontSize = ''; p.style.letterSpacing = ''; p.style.textAlign = 'left'; p.style.textAlignLast = 'left';
+      const base = parseFloat(getComputedStyle(p).fontSize);
+      let best = null;
+      search:
+      for (let k = it.kMin; k <= it.kMax; k += 0.01) {
+        for (const ls of [0, 0.01, -0.01, 0.02, 0.03]) {
+          p.style.fontSize = (base * k).toFixed(2) + 'px';
+          p.style.letterSpacing = ls + 'em';
+          const f = lineFills(p, it.sel);
+          if (!f || !f.every((x) => x <= 1.001)) continue;
+          const score = Math.min(...f);
+          if (best === null || score > best.score + 1e-6 || (Math.abs(score - best.score) < 1e-6 && Math.abs(k - 1) < Math.abs(best.k - 1))) best = { k, ls, score };
+          if (best.score >= 0.97) break search;
+        }
+      }
+      if (best) { p.style.fontSize = (base * best.k).toFixed(2) + 'px'; p.style.letterSpacing = best.ls + 'em'; }
+      else { p.style.fontSize = ''; p.style.letterSpacing = ''; }
+      p.style.textAlign = ''; p.style.textAlignLast = 'justify';
+      return { best, base };
+    };
+    const run = () => {
+      if (matchMedia('(max-width: 860px)').matches) { grid.style.gridTemplateColumns = ''; return; }
+      const avail = grid.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(grid).paddingLeft || 0);
+      const widths = [];
+      for (let w = Math.min(avail, 980); w >= 620; w -= 40) widths.push(Math.round(w));
+      let top = null;
+      widths.forEach((w) => {
+        grid.style.gridTemplateColumns = 'minmax(0, ' + w + 'px)';
+        const sc = items.map((it) => { const r = settle(it); return r.best ? r.best.score : 0; });
+        const total = Math.min(...sc);
+        if (top === null || total > top.total + 0.005) top = { w, total };
+      });
+      grid.style.gridTemplateColumns = 'minmax(0, ' + top.w + 'px)';
+      items.forEach(settle);
+    };
+    run();
+    fitters.push(run);
+  }
+
+  function fitCopy() {
+    const box = $('.about__copy');
+    if (box) fitText($$('p', box), '.cw', 0, 0.8, 1.3);
   }
 
   /* ----------------------------------------------------------- lazy video */
@@ -616,7 +768,7 @@
       white: { kind: 'img', src: '/assets/logo/nocturne-white.webp', caption: 'Nocturne — wordmark', cls: '', ar: '16 / 9' },
       black: { kind: 'img', src: '/assets/logo/nocturne-black.webp', caption: 'Nocturne — wordmark', cls: 'on-red', ar: '16 / 9' },
     };
-    const order = ['clip-06', 'chrome', 'clip-01', 'clip-02', 'circle', 'clip-03', 'clip-04', 'white', 'clip-05', 'black'];
+    const order = ['clip-06', 'chrome', 'clip-01', 'clip-02', 'circle', 'clip-03', 'clip-04', 'white', 'black'];
     const items = order.map((k) => (byId[k] ? { kind: 'video', id: k, caption: byId[k].caption } : logos[k])).filter(Boolean);
 
     wrap.innerHTML = items.map((it, i) => it.kind === 'video'
@@ -689,6 +841,8 @@
     lazyVideos(s);
   }
   initStrip();
+  initCopyAnim();
+  fitCopy();
   initEvents().then((n) => { if (!n) $('[data-hscroll]')?.classList.add('is-empty'); initHScroll(); });
   initReels();
   initGallery();
@@ -734,53 +888,4 @@
     if (el && moved) glitch(el);
   }, { passive: true });
   document.addEventListener('mouseleave', () => { cur = null; });
-})();
-
-/* hero text: letters scramble once on load, then settle. Each letter is held to its own width, so nothing moves. */
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
-  const root = document.documentElement;
-  const scrambleOnce = (el, D) => {
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
-    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) texts.push(n);
-    if (!texts.length) return;
-    const chars = [], words = [];
-    texts.forEach((n) => {
-      const frag = document.createDocumentFragment();
-      n.nodeValue.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.append(part); return; }
-        const word = document.createElement('span');
-        word.style.cssText = 'display:inline-block;white-space:nowrap';
-        for (const c of part) {
-          const s = document.createElement('span');
-          s.style.cssText = 'display:inline-block;text-align:center';
-          s.textContent = c; word.append(s); chars.push({ s, c });
-        }
-        words.push(word); frag.append(word);
-      });
-      n.replaceWith(frag);
-    });
-    chars.forEach((o) => { o.w = o.s.getBoundingClientRect().width; });
-    chars.forEach((o) => { o.s.style.width = o.w + 'px'; });
-    const t0 = performance.now();
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / D);
-      chars.forEach((o, i) => { o.s.textContent = i / chars.length < p ? o.c : GL[(Math.random() * GL.length) | 0]; });
-      if (p < 1) requestAnimationFrame(step);
-      else { words.forEach((word) => word.replaceWith(document.createTextNode(word.textContent))); el.normalize(); }
-    };
-    requestAnimationFrame(step);
-  };
-  const go = () => {
-    [['.hero__tag', 1100, 0], ['.hero__text', 900, 250], ['.hero .btn', 700, 450]].forEach(([sel, D, delay]) => {
-      document.querySelectorAll(sel).forEach((el, i) => setTimeout(() => scrambleOnce(el, D), delay + i * 120));
-    });
-  };
-  const start = () => setTimeout(go, 150);
-  if (root.classList.contains('is-loading')) {
-    const mo = new MutationObserver(() => { if (!root.classList.contains('is-loading')) { mo.disconnect(); start(); } });
-    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-  } else start();
 })();
