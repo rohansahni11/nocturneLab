@@ -106,15 +106,15 @@ html.is-covered body::after {
 .loader__bg { position: absolute; inset: 0; background: #fff; will-change: opacity; }
 .loader__txt { position: absolute; display: flex; align-items: center; gap: 10px; color: #fff; font: 500 12px var(--f-mono); letter-spacing: 0.08em; }
 .loader__txt i { width: 8px; height: 8px; background: #fff; }
-.loader__frame { position: relative; padding: clamp(14px, 3vw, 28px); will-change: transform, opacity; }
-.loader__frame b { position: absolute; width: 18px; height: 18px; border: 0 solid var(--ink); }
+.loader__frame { position: relative; padding: 0; opacity: 0; will-change: transform, opacity; }
+.loader__frame b { display: none; position: absolute; width: 18px; height: 18px; border: 0 solid var(--ink); }
 .loader__frame b:nth-of-type(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
 .loader__frame b:nth-of-type(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
 .loader__frame b:nth-of-type(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
 .loader__frame b:nth-of-type(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
 .loader__logo {
   position: relative; display: block;
-  width: min(64vw, 700px);
+  width: min(calc((100vw - 2 * var(--pad)) * 0.94), 1240px);
   transform-origin: 50% 50%;
   backface-visibility: hidden;
 }

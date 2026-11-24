@@ -160,7 +160,7 @@
       el.innerHTML = `
         <div class="loader__bg"></div>
         <div class="loader__txt"><i></i><span></span></div>
-        <div class="loader__frame"><img class="loader__logo" src="/assets/logo/nocturne-black.webp" alt="Nocturne Lab" decoding="async"><b></b><b></b><b></b><b></b></div>
+        <div class="loader__frame"><img class="loader__logo" src="/assets/logo/nocturne-chrome.webp" alt="Nocturne Lab" decoding="async"><b></b><b></b><b></b><b></b></div>
         <div class="loader__bar"></div>
         
         <button class="loader__skip" type="button">Skip</button>`;
@@ -209,12 +209,12 @@
         const bgA = bg.animate([{ offset: 0, background: '#000' }, { offset: 0.42, background: '#000' }, { offset: 0.46, background: '#fff' }, { offset: 1, background: '#fff' }], { duration: T, fill: 'both' });
         const txtA = txt.animate([{ offset: 0, opacity: 1 }, { offset: 0.4, opacity: 1 }, { offset: 0.43, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: T, fill: 'both' });
         const zoom = frame.animate([
-          { offset: 0, opacity: 0, transform: 'scale(.12)' },
-          { offset: 0.44, opacity: 0, transform: 'scale(.12)', easing: ease },
-          { offset: 0.5, opacity: 1, transform: 'scale(.12)', easing: ease },
-          { offset: 0.86, opacity: 1, transform: 'scale(1)' },
-          { offset: 0.94, opacity: 1, transform: 'scale(1)' },
-          { offset: 1, opacity: 0, transform: 'scale(1.03)' },
+          { offset: 0, opacity: 0, transform: 'scale(.1) rotate(-2deg)' },
+          { offset: 0.44, opacity: 0, transform: 'scale(.1) rotate(-2deg)', easing: ease },
+          { offset: 0.5, opacity: 1, transform: 'scale(.1) rotate(-2deg)', easing: ease },
+          { offset: 0.86, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
+          { offset: 0.94, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
+          { offset: 1, opacity: 0, transform: 'scale(1) rotate(-2deg)' },
         ], { duration: T, fill: 'both' });
         const wh = bg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.94 }, { opacity: 0 }], { duration: T, fill: 'both', composite: 'replace' });
         anims.push(bgA, txtA, zoom, wh);
