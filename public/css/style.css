@@ -602,3 +602,5 @@ body.modal-open { overflow: hidden; }
 @keyframes strip { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .strip__track { animation: none; } .strip { overflow-x: auto; } }
 .hscroll.is-empty .hscroll__bar, .hscroll.is-empty .hscroll__nav, .hscroll.is-empty .hpanel__hint { display: none !important; }
+
+.marquee__sep { font-style: normal; font-weight: 400; opacity: 0.55; letter-spacing: -0.05em; }

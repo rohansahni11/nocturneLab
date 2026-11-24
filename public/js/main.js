@@ -16,7 +16,6 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M14 5l7 7-7 7"/></svg>';
-  const STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#nl-star"/></svg>';
 
   /* ------------------------------------------------------------------ layout */
   const LINKS = [
@@ -269,7 +268,7 @@
   function initMarquees() {
     $$('[data-marquee]').forEach((m) => {
       const words = m.dataset.marquee.split('|');
-      const item = `<span class="marquee__item">${words.map((w) => `${esc(w)}${STAR}`).join('')}</span>`;
+      const item = `<span class="marquee__item">${words.map((w) => `${esc(w)}<i class="marquee__sep" aria-hidden="true">//</i>`).join('')}</span>`;
       m.innerHTML = `<div class="marquee__track" aria-hidden="true">${item.repeat(6)}</div><span class="sr-only">${esc(words.join(', '))}</span>`;
     });
   }
