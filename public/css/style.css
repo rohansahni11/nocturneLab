@@ -8,7 +8,7 @@
   --paper: #ffffff;
   --cream: #d9d6c0;
   --ink: #0b0b0d;
-  --red: #ee2a44;
+  --red: #ff3231;
   --indigo: #2b3a9f;
   --line: 1px solid var(--ink);
   --pad: clamp(16px, 4vw, 56px);
@@ -405,7 +405,7 @@ main { display: block; }
   transition: border-color 0.2s, background 0.2s;
 }
 .field input:hover { border-color: #9a9a9a; }
-.field input:focus { outline: 0; border-color: var(--red); background: #141416; box-shadow: 0 0 0 3px rgba(238, 42, 68, 0.3); }
+.field input:focus { outline: 0; border-color: var(--red); background: #141416; box-shadow: 0 0 0 3px rgba(255, 50, 49, 0.3); }
 .field.has-error input { border-color: #ff6b7e; }
 .err { min-height: 0; margin-top: 7px; color: #ff8c9b; font: 400 12.5px/1.4 var(--f-mono); }
 .err:empty { display: none; }
