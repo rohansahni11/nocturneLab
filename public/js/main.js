@@ -327,7 +327,8 @@
     const list = $('[data-events-list]');
     if (!track && !list) return;
     const events = await loadEvents();
-    if (track) {
+    if (track && !events.length) { lazyVideos(track); }
+    if (track && events.length) {
       const end = $('.hpanel--end', track);
       end.insertAdjacentHTML('beforebegin', events.map(eventCard).join(''));
       lazyVideos(track);
@@ -336,6 +337,7 @@
       list.innerHTML = events.length ? events.map(eventRow).join('') : '<p class="empty">New dates are on the way. Sign up and you will hear first.</p>';
       initReveal();
     }
+    return events.length;
   }
 
   /* ----------------------------------------------- horizontal scroll section */
@@ -649,7 +651,16 @@
   };
   (showLoader ? runLoader() : Promise.resolve()).then(afterReady);
 
-  initEvents().then(initHScroll);
+  function initStrip() {
+    const s = $('[data-strip]');
+    if (!s) return;
+    const ids = s.dataset.strip.split('|');
+    const tile = (id, dup) => `<div class="strip__item"><video muted loop playsinline preload="none" poster="${poster(id)}" data-src="${vsrc(id)}" aria-hidden="true"${dup ? ' tabindex="-1"' : ''}></video></div>`;
+    s.innerHTML = `<div class="strip__track">${ids.map((i) => tile(i)).join('')}${ids.map((i) => tile(i, true)).join('')}</div>`;
+    lazyVideos(s);
+  }
+  initStrip();
+  initEvents().then((n) => { if (!n) $('[data-hscroll]')?.classList.add('is-empty'); initHScroll(); });
   initReels();
   initGallery();
 })();
