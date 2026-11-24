@@ -269,8 +269,8 @@
     });
     void el.offsetWidth;
     el.classList.add('is-split');
-    fitText([el], '.tw', 0.8, 0.75, 1.35, true);
-    if (el.classList.contains('about__tag')) rectFit();
+    if (el.classList.contains('about__tag')) setTimeout(rectFit, 60);
+    else fitText([el], '.tw', 0.8, 0.75, 1.35, true);
   }
 
   /* about copy: words start spread apart and slide into place, one sentence after another */
@@ -322,15 +322,15 @@
         const base = parseFloat(getComputedStyle(p).fontSize);
         let best = null;
         search:
-        for (let k = kMin; k <= kMax; k += 0.005) {
-          for (const ls of [0, 0.005, -0.005, 0.01, -0.01, 0.015, 0.02, -0.015, 0.03, 0.04]) {
+        for (let k = kMin; k <= kMax; k += 0.01) {
+          for (const ls of [0, 0.01, -0.01, 0.02]) {
             p.style.fontSize = (base * k).toFixed(2) + 'px';
             p.style.letterSpacing = ls + 'em';
             const f = lineFills(p);
             if (!f) continue;
             const score = Math.min(...f);
             if (f.every((x) => x <= 1.001) && (best === null || score > best.score + 1e-6 || (Math.abs(score - best.score) < 1e-6 && Math.abs(k - 1) < Math.abs(best.k - 1)))) best = { k, ls, score };
-            if (best && best.score >= 0.965) break search;
+            if (best && best.score >= 0.95) break search;
           }
         }
         p.style.textAlign = '';
@@ -352,7 +352,8 @@
      completely, then justify them, so the three blocks together form one clean rectangle. */
   function rectFit() {
     const grid = $('.about'), tag = $('.about__tag'), box = $('.about__copy');
-    if (!grid || !tag || !box || matchMedia('(max-width: 860px)').matches) return;
+    if (!grid || !tag || !box) return;
+    if (matchMedia('(max-width: 860px)').matches) { fitText([tag], '.tw', 0.8, 0.75, 1.35, true); fitText($$('p', box), '.cw'); return; }
     const items = [{ el: tag, sel: '.tw', kMin: 0.8, kMax: 1.25 }, ...$$('p', box).map((el) => ({ el, sel: '.cw', kMin: 0.85, kMax: 1.2 }))];
     const lineFills = (p, sel) => {
       const words = $$(sel, p);
@@ -372,15 +373,15 @@
       const base = parseFloat(getComputedStyle(p).fontSize);
       let best = null;
       search:
-      for (let k = it.kMin; k <= it.kMax; k += 0.01) {
-        for (const ls of [0, 0.01, -0.01, 0.02, 0.03]) {
+      for (let k = it.kMin; k <= it.kMax; k += 0.02) {
+        for (const ls of [0, 0.01, -0.01, 0.02]) {
           p.style.fontSize = (base * k).toFixed(2) + 'px';
           p.style.letterSpacing = ls + 'em';
           const f = lineFills(p, it.sel);
           if (!f || !f.every((x) => x <= 1.001)) continue;
           const score = Math.min(...f);
           if (best === null || score > best.score + 1e-6 || (Math.abs(score - best.score) < 1e-6 && Math.abs(k - 1) < Math.abs(best.k - 1))) best = { k, ls, score };
-          if (best.score >= 0.97) break search;
+          if (best.score >= 0.95) break search;
         }
       }
       if (best) { p.style.fontSize = (base * best.k).toFixed(2) + 'px'; p.style.letterSpacing = best.ls + 'em'; }
@@ -392,7 +393,7 @@
       if (matchMedia('(max-width: 860px)').matches) { grid.style.gridTemplateColumns = ''; return; }
       const avail = grid.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(grid).paddingLeft || 0);
       const widths = [];
-      for (let w = Math.min(avail, 980); w >= 620; w -= 40) widths.push(Math.round(w));
+      for (let w = Math.min(avail, 980); w >= 640; w -= 60) widths.push(Math.round(w));
       let top = null;
       widths.forEach((w) => {
         grid.style.gridTemplateColumns = 'minmax(0, ' + w + 'px)';
@@ -409,7 +410,8 @@
 
   function fitCopy() {
     const box = $('.about__copy');
-    if (box) fitText($$('p', box), '.cw', 0, 0.8, 1.3);
+    if (!box || $('.about__tag')) return; // rectFit() fits the tagline and paragraphs together
+    fitText($$('p', box), '.cw');
   }
 
   /* ----------------------------------------------------------- lazy video */
