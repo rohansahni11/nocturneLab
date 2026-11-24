@@ -693,8 +693,8 @@
   initGallery();
 })();
 
-/* text glitch: letters flicker through random glyphs, then settle. Runs on hover (links, buttons, mono labels)
-   and once on load for the top-right nav tabs. */
+/* hover text scramble: letters glitch through random glyphs when the mouse moves onto links, buttons and mono labels.
+   Only real mouse movement triggers it, so a click or a page load with the pointer already resting on a tab does not. */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
@@ -705,12 +705,12 @@
     for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) out.push({ n, orig: n.nodeValue });
     return out;
   };
-  const glitch = (el, D = 600) => {
+  const glitch = (el) => {
     if (run.has(el)) return;
     const nodes = nodesOf(el);
     if (!nodes.length) return;
     run.set(el, 1);
-    const t0 = performance.now();
+    const t0 = performance.now(), D = 500;
     const step = (now) => {
       const p = Math.min(1, (now - t0) / D);
       for (const { n, orig } of nodes) {
@@ -721,23 +721,15 @@
     };
     requestAnimationFrame(step);
   };
-
-  if (matchMedia('(hover: hover)').matches) {
-    document.addEventListener('pointerover', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      const el = e.target.closest?.(SEL);
-      if (!el || el.contains(e.relatedTarget)) return;
-      glitch(el);
-    });
-  }
-
-  // once on load: the nav tabs glitch in one after another
-  const root = document.documentElement;
-  const onLoad = () => setTimeout(() => {
-    document.querySelectorAll('.nav__links a, .nav__cta').forEach((el, i) => setTimeout(() => glitch(el, 700), i * 110));
-  }, 300);
-  if (root.classList.contains('is-loading')) {
-    const mo = new MutationObserver(() => { if (!root.classList.contains('is-loading')) { mo.disconnect(); onLoad(); } });
-    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-  } else onLoad();
+  let cur = null, lx = null, ly = null;
+  document.addEventListener('mousemove', (e) => {
+    // a real move changes the pointer position; the browser's own re-check after a click / page load does not
+    const moved = lx !== null ? (e.clientX !== lx || e.clientY !== ly) : !!(e.movementX || e.movementY);
+    lx = e.clientX; ly = e.clientY;
+    const el = e.target.closest?.(SEL) || null;
+    if (el === cur) return;
+    cur = el;
+    if (el && moved) glitch(el);
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => { cur = null; });
 })();
