@@ -278,8 +278,8 @@ main { display: block; }
 .marquee__track { display: inline-flex; width: max-content; animation: marq 34s linear infinite; will-change: transform; }
 .marquee:hover .marquee__track { animation-play-state: paused; }
 .marquee__item {
-  flex: none; display: inline-flex; align-items: center; gap: clamp(22.5px, 3.75vw, 55px);
-  padding: 0.5em clamp(22.5px, 3.75vw, 55px) 0.5em 0;
+  flex: none; display: inline-flex; align-items: center; gap: clamp(18px, 3vw, 44px);
+  padding: 0.5em clamp(18px, 3vw, 44px) 0.5em 0;
   font: 800 clamp(1.5rem, 3.2vw, 3rem)/1 var(--f-display);
   letter-spacing: -0.03em; text-transform: uppercase;
 }
@@ -604,8 +604,3 @@ body.modal-open { overflow: hidden; }
 .hscroll.is-empty .hscroll__bar, .hscroll.is-empty .hscroll__nav, .hscroll.is-empty .hpanel__hint { display: none !important; }
 
 .marquee__sep { font-style: normal; font-weight: 400; opacity: 0.55; letter-spacing: -0.05em; }
-
-/* diagonal strip */
-.marquee--ink { transform: rotate(-1.8deg); width: 106%; margin: 28px 0 28px -3%; z-index: 3; }
-@media (max-width: 860px) { .marquee--ink { transform: rotate(-1.4deg); margin-block: 18px; } }
-html { overflow-x: clip; }
