@@ -159,9 +159,10 @@
       el.setAttribute('aria-label', 'Loading Nocturne Lab');
       el.innerHTML = `
         <div class="loader__bg"></div>
-        <img class="loader__logo" src="/assets/logo/nocturne-chrome.webp" alt="Nocturne Lab" decoding="async">
+        <div class="loader__txt"><i></i><span></span></div>
+        <div class="loader__frame"><img class="loader__logo" src="/assets/logo/nocturne-black.webp" alt="Nocturne Lab" decoding="async"><b></b><b></b><b></b><b></b></div>
         <div class="loader__bar"></div>
-        <div class="loader__count"><b>000</b>Initialising</div>
+        
         <button class="loader__skip" type="button">Skip</button>`;
       document.body.append(el);
       root.classList.remove('is-covered');
@@ -187,32 +188,36 @@
 
       if (reduce) { setTimeout(done, 700); return; }
 
-      const T = 2600;
+      const T = 3600;
       const play = () => {
         if (finished) return;
         // wordmark fades up, holds, then zooms through itself (origin sits on the "O").
         // Only transform/opacity are animated so it stays on the GPU.
-        const zoom = logo.animate([
-          { offset: 0, opacity: 0, transform: 'scale(.75)', easing: 'cubic-bezier(.2,.7,.2,1)' },
-          { offset: 0.24, opacity: 1, transform: 'scale(1)', easing: 'linear' },
-          { offset: 0.44, opacity: 1, transform: 'scale(1.05)', easing: 'cubic-bezier(.76,0,.92,.4)' },
-          { offset: 0.95, opacity: 1, transform: 'scale(26)' },
-          { offset: 1, opacity: 0, transform: 'scale(30)' },
-        ], { duration: T, fill: 'both' });
-        const fade = $('.loader__bg', el).animate([
-          { offset: 0, opacity: 1 }, { offset: 0.6, opacity: 1 }, { offset: 0.9, opacity: 0 }, { offset: 1, opacity: 0 },
-        ], { duration: T, fill: 'both' });
-        const bar = $('.loader__bar', el).animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: T * 0.5, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' });
-        anims.push(zoom, fade, bar);
-        const num = $('.loader__count b', el);
-        const t0 = performance.now();
-        const count = (now) => {
+        const bg = $('.loader__bg', el), frame = $('.loader__frame', el), txt = $('.loader__txt', el), bar = $('.loader__bar', el);
+        const line = 'AN EXPERIENCE WHERE MUSIC, ART AND PEOPLE UNITE';
+        const span = $('span', txt);
+        // phase 1 (black): mono line types in. phase 2 (white): bracketed logo grows to full size. phase 3: fades out.
+        const t0 = performance.now(), TYPE = 1100;
+        const type = (now) => {
           if (finished) return;
-          const k = Math.min(1, (now - t0) / (T * 0.5));
-          num.textContent = String(Math.round(k * 100)).padStart(3, '0');
-          if (k < 1) requestAnimationFrame(count);
+          const k = Math.min(1, (now - t0) / TYPE);
+          span.textContent = line.slice(0, Math.ceil(k * line.length));
+          if (k < 1) requestAnimationFrame(type);
         };
-        requestAnimationFrame(count);
+        requestAnimationFrame(type);
+        const ease = 'cubic-bezier(.7,0,.2,1)';
+        const bgA = bg.animate([{ offset: 0, background: '#000' }, { offset: 0.42, background: '#000' }, { offset: 0.46, background: '#fff' }, { offset: 1, background: '#fff' }], { duration: T, fill: 'both' });
+        const txtA = txt.animate([{ offset: 0, opacity: 1 }, { offset: 0.4, opacity: 1 }, { offset: 0.43, opacity: 0 }, { offset: 1, opacity: 0 }], { duration: T, fill: 'both' });
+        const zoom = frame.animate([
+          { offset: 0, opacity: 0, transform: 'scale(.12)' },
+          { offset: 0.44, opacity: 0, transform: 'scale(.12)', easing: ease },
+          { offset: 0.5, opacity: 1, transform: 'scale(.12)', easing: ease },
+          { offset: 0.86, opacity: 1, transform: 'scale(1)' },
+          { offset: 0.94, opacity: 1, transform: 'scale(1)' },
+          { offset: 1, opacity: 0, transform: 'scale(1.03)' },
+        ], { duration: T, fill: 'both' });
+        const wh = bg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.94 }, { opacity: 0 }], { duration: T, fill: 'both', composite: 'replace' });
+        anims.push(bgA, txtA, zoom, wh);
         zoom.finished.then(done).catch(() => {});
       };
       // decode the image first so the opening frames don't stutter

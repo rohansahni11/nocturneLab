@@ -5,7 +5,7 @@
    ========================================================================== */
 
 :root {
-  --paper: #ecebe3;
+  --paper: #ffffff;
   --cream: #d9d6c0;
   --ink: #0b0b0d;
   --red: #ee2a44;
@@ -102,17 +102,26 @@ html.is-covered body::after {
   display: grid; place-items: center;
   overflow: hidden;
 }
-.loader__bg { position: absolute; inset: 0; background: var(--red); will-change: opacity; }
+.loader__bg { position: absolute; inset: 0; background: #fff; will-change: opacity; }
+.loader__txt { position: absolute; display: flex; align-items: center; gap: 10px; color: #fff; font: 500 12px var(--f-mono); letter-spacing: 0.08em; }
+.loader__txt i { width: 8px; height: 8px; background: #fff; }
+.loader__frame { position: relative; padding: clamp(14px, 3vw, 28px); will-change: transform, opacity; }
+.loader__frame b { position: absolute; width: 18px; height: 18px; border: 0 solid var(--ink); }
+.loader__frame b:nth-of-type(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
+.loader__frame b:nth-of-type(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
+.loader__frame b:nth-of-type(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+.loader__frame b:nth-of-type(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
 .loader__logo {
-  position: relative;
-  width: min(64vw, 760px);
-  transform-origin: 24.5% 50%;
-  will-change: transform, opacity;
+  position: relative; display: block;
+  width: min(64vw, 700px);
+  transform-origin: 50% 50%;
   backface-visibility: hidden;
 }
 html.is-loading body::before { display: none; }
+html.is-loading body::after { background: #000; }
 html.is-loading .hero__shape, html.is-loading .hero__logo, html.is-loading .marquee__track { animation-play-state: paused; }
 .loader__skip {
+  mix-blend-mode: difference; filter: invert(1);
   position: absolute; right: var(--pad); bottom: var(--pad);
   background: none; border: 0; color: var(--ink);
   font: 700 12px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase;
