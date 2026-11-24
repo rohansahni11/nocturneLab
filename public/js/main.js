@@ -38,7 +38,6 @@
       <a class="nav__logo" href="/" aria-label="Nocturne Lab — home"><img src="/assets/logo/nocturne-black.webp" alt="Nocturne Lab" height="22" width="118"></a>
       <nav class="nav__links" id="navlinks" aria-label="Primary">
         ${LINKS.map(([k, href, label]) => `<a href="${href}"${k === page ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
-        <button class="btn btn--ink nav__cta" type="button" data-open-signup>Sign up</button>
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span class="sr-only">Menu</span></button>`;
     const main = $('main');
@@ -50,11 +49,10 @@
       <img class="footer__word" src="/assets/logo/nocturne-white.webp" alt="Nocturne Lab">
       <div class="footer__grid">
         <div>
-          <img class="footer__badge" src="/assets/logo/nocturne-circle.webp" alt="" width="88" height="88">
           <p class="footer__blurb">Independent event organizer curating unconventional art and pioneering music at unique locations and venues.</p>
         </div>
         <div><h4>Explore</h4><ul>${LINKS.map(([, href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
-        <div><h4>Reach us</h4><ul><li><a href="mailto:${EMAIL}">${EMAIL}</a></li><li><a href="/contact">Events · Partnerships · Artists</a></li></ul></div>
+        <div><h4>Reach us</h4><ul><li><a class="footer__mail" href="mailto:${EMAIL}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>${EMAIL.replace("@", '<span class="at">@</span>')}</span></a></li><li><a class="footer__mail" href="https://www.instagram.com/nocturnelab.in" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg><span><span class="at">@</span>nocturnelab.in</span></a></li></ul></div>
         <div><h4>Stay close</h4><ul><li><button class="btn btn--paper" type="button" data-open-signup>Sign up for updates</button></li></ul></div>
       </div>
       <div class="footer__bottom"><span>© ${new Date().getFullYear()} Nocturne Lab</span><span>nocturnelab.in</span><span>Music · Art · People</span></div>`;
@@ -377,8 +375,11 @@
     const mq = matchMedia('(min-width: 861px) and (hover: hover) and (prefers-reduced-motion: no-preference)');
     let max = 0, on = false, target = 0, current = 0, raf = 0;
 
+    const intro = $('.hpanel--intro', track);
     const apply = () => {
       track.style.transform = `translate3d(${-current}px,0,0)`;
+      // the "Upcoming events" title stays put while everything else slides past it
+      if (intro) intro.style.transform = `translate3d(${current}px,0,0)`;
       bar.style.transform = `scaleX(${max ? current / max : 0})`;
     };
     const readTarget = () => {
@@ -395,7 +396,7 @@
     const onScroll = () => { if (!on) return; readTarget(); if (!raf) raf = requestAnimationFrame(tick); };
     const measure = () => {
       if (!mq.matches) {
-        on = false; wrap.classList.remove('is-pinned'); wrap.style.height = ''; track.style.transform = '';
+        on = false; wrap.classList.remove('is-pinned'); wrap.style.height = ''; track.style.transform = ''; if (intro) intro.style.transform = '';
         return;
       }
       on = true; wrap.classList.add('is-pinned');
@@ -698,51 +699,15 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
-  const TITLE = '.hero__tag, .about__tag, .phead h1, .hpanel--intro h2, .signup h2, .hero__text';
-  const SEL = '.nav__links a, .footer a, .footer button, .btn, .kicker a, a.mono, .contact a, .ccard a, ' + TITLE;
+  // only the top bar tabs + Sign up, the hero buttons (Upcoming events / Get updates) and the footer Explore + Reach us links
+  const SEL = '.nav__links a, .hero .btn, .footer__grid > div:nth-child(2) a, .footer__grid > div:nth-child(3) a';
   const run = new WeakMap();
   const nodesOf = (el) => {
     const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) out.push({ n, orig: n.nodeValue });
     return out;
   };
-  // titles and body words: every letter is held to its own width so nothing moves while it scrambles
-  const glitchLocked = (el) => {
-    if (run.has(el)) return;
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
-    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) texts.push(n);
-    if (!texts.length) return;
-    run.set(el, 1);
-    const chars = [], words = [];
-    texts.forEach((n) => {
-      const frag = document.createDocumentFragment();
-      n.nodeValue.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.append(part); return; }
-        const word = document.createElement('span');
-        word.style.cssText = 'display:inline-block;white-space:nowrap';
-        for (const c of part) {
-          const s = document.createElement('span');
-          s.style.cssText = 'display:inline-block;text-align:center';
-          s.textContent = c; word.append(s); chars.push({ s, c });
-        }
-        words.push(word); frag.append(word);
-      });
-      n.replaceWith(frag);
-    });
-    chars.forEach((o) => { o.w = o.s.getBoundingClientRect().width; });
-    chars.forEach((o) => { o.s.style.width = o.w + 'px'; });
-    const t0 = performance.now(), D = 700;
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / D);
-      chars.forEach((o, i) => { o.s.textContent = i / chars.length < p ? o.c : GL[(Math.random() * GL.length) | 0]; });
-      if (p < 1) requestAnimationFrame(step);
-      else { words.forEach((word) => word.replaceWith(document.createTextNode(word.textContent))); el.normalize(); run.delete(el); }
-    };
-    requestAnimationFrame(step);
-  };
   const glitch = (el) => {
-    if (el.matches(TITLE)) return glitchLocked(el);
     if (run.has(el)) return;
     const nodes = nodesOf(el);
     if (!nodes.length) return;
