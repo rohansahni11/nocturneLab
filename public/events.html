@@ -26,27 +26,31 @@
 <body data-page="events">
 <main id="main" class="page">
 
-  <section class="phead phead--sm phead--plain">
-    <p class="kicker" data-reveal><span class="kicker__brand">Nocturne Lab /</span> Events</p>
-    <h1 class="display" data-reveal style="--d:.05s">Events<em>.</em></h1>
-    <p class="phead__lead" data-reveal style="--d:.1s">Dates, venues and ticket links drop here.</p>
-  </section>
-
-  <section class="elist" data-events-list aria-label="Upcoming events"></section>
-
-  <section class="events-end" aria-label="Next event">
-    <div class="hpanel hpanel--end">
-      <span class="mono">[ Next ]</span>
-      <h3 class="display">Don't miss the next one</h3>
+  <section class="upcoming upcoming--page" data-upcoming aria-labelledby="events-title">
+    <div class="upcoming__head">
       <div>
-        <button class="btn btn--ink" type="button" data-open-signup>Get tickets</button>
+        <p class="upcoming__kicker">Next up on the floor</p>
+        <h1 class="display" id="events-title">Upcoming events</h1>
       </div>
+      <div class="upcoming__filters" role="group" aria-label="Event categories">
+        <button type="button" data-up-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-up-filter="nocturne" aria-pressed="false">Nocturne</button>
+        <button type="button" data-up-filter="seasons" aria-pressed="false">Seasons</button>
+        <button type="button" data-up-filter="hotline" aria-pressed="false">Hotline</button>
+        <button type="button" data-up-filter="laps" aria-pressed="false">Laps</button>
+      </div>
+    </div>
+    <div class="upcoming__nav">
+      <button type="button" data-up-prev aria-label="Previous events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+      <button type="button" data-up-next aria-label="Next events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="upcoming__track" data-up-track data-up-categories="Nocturne|Seasons|Hotline|Laps" tabindex="0" aria-label="Events" aria-live="polite">
     </div>
   </section>
 
-  <section class="cta-band cta-band--sm">
-    <h2 class="display">See you on the<br>next one.</h2>
-    <button class="btn btn--ink" type="button" data-open-signup>Sign up for updates</button>
+  <section class="cta-band">
+    <h2 class="display">See you on the <br>next one.</h2>
+    <svg class="cta-band__star" viewBox="0 0 100 100" aria-hidden="true"><use href="#nl-star"/></svg>
   </section>
 
 </main>

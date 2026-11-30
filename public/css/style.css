@@ -122,14 +122,6 @@ html.is-covered body::after {
 html.is-loading body::before { display: none; }
 html.is-loading body::after { background: #fff; color: transparent; }
 html.is-loading .hero__shape, html.is-loading .hero__logo, html.is-loading .marquee__track { animation-play-state: paused; }
-.loader__skip {
-  mix-blend-mode: difference; filter: invert(1);
-  position: absolute; right: var(--pad); bottom: var(--pad);
-  background: none; border: 0; color: var(--ink);
-  font: 700 12px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase;
-  opacity: 0.7; padding: 8px 0;
-}
-.loader__skip:hover { opacity: 1; }
 .loader__bar {
   position: absolute; left: 0; bottom: 0; height: 4px; width: 100%;
   background: var(--ink); transform: scaleX(0); transform-origin: left;
@@ -235,7 +227,7 @@ main { display: block; }
 .hero__stage h1 { width: 100%; display: grid; place-items: center; position: relative; z-index: 2; }
 .hero__logo {
   position: relative; z-index: 2;
-  width: min(94%, 1240px);
+  width: min(47%, 620px);
   transform: translate3d(var(--mx), var(--my), 0) rotate(-2deg);
   transition: transform 0.35s var(--ease);
   filter: drop-shadow(0 28px 34px rgba(30, 40, 140, 0.32));
@@ -735,3 +727,162 @@ body.modal-open { overflow: hidden; }
 .hpanel--end .btn--ink:hover { background: var(--red); color: #000; border-color: var(--red); }
 .hpanel--intro h2 span { color: var(--ink); }
 .ccard, .ccard h3, .ccard p { text-transform: uppercase; }
+
+/* ---------- homepage upcoming events: poster carousel ---------- */
+.upcoming { background: #fff; color: var(--ink); padding: clamp(48px, 7vw, 100px) var(--pad) clamp(56px, 8vw, 110px); scroll-margin-top: var(--nav-h); }
+.upcoming__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.upcoming__kicker { margin: 0 0 12px; font: 700 12px var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
+.upcoming__head h2 { font-size: clamp(2.6rem, 7.2vw, 7rem); }
+.upcoming__all { font: 700 13px var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; padding-bottom: 8px; }
+.upcoming__all:hover { color: var(--red); }
+.upcoming__nav { display: flex; justify-content: flex-end; gap: 10px; margin: clamp(28px, 4vw, 52px) 0 20px; }
+.upcoming__nav button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--ink); border: 1px solid var(--ink); transition: background 0.25s, color 0.25s, border-color 0.25s, opacity 0.25s; }
+.upcoming__nav button:hover:not(:disabled) { background: var(--red); border-color: var(--red); color: #000; }
+.upcoming__nav button:disabled { opacity: 0.3; cursor: default; }
+.upcoming__nav svg { width: 20px; height: 20px; }
+.upcoming__track { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(240px, 22.4%, 420px); gap: clamp(12px, 1.4vw, 22px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.upcoming__track::-webkit-scrollbar { display: none; }
+.upcoming__track > * { scroll-snap-align: start; min-width: 0; }
+.upcard { display: flex; flex-direction: column; }
+.upcard__media { aspect-ratio: 4 / 5; background: var(--ink); overflow: hidden; }
+.upcard__media video, .upcard__media img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.7s var(--ease); }
+.upcard:hover .upcard__media video, .upcard:hover .upcard__media img { transform: scale(1.03); }
+.upcard__date { margin: 18px 0 8px; font: 700 11px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
+.upcard__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.upcard__title { font: 800 clamp(1.05rem, 1.5vw, 1.35rem)/1.15 var(--f-display); text-transform: uppercase; letter-spacing: -0.01em; }
+.upcard__venue { margin-top: 6px; font: 400 13px var(--f-display); color: rgba(11, 11, 13, 0.6); text-transform: uppercase; }
+.upcard__btn { flex: none; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); padding: 12px 18px; font: 700 11px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; transition: background 0.25s, color 0.25s, border-color 0.25s; }
+.upcard__btn:hover { background: var(--red); border-color: var(--red); color: #000; }
+.upcoming__track .hpanel--end { width: auto; align-self: start; aspect-ratio: 4 / 5; }
+.upcoming__track .hpanel--end h3 { font-size: clamp(2rem, 3.2vw, 3.4rem); }
+@media (max-width: 860px) { .upcoming__track { grid-auto-columns: 42%; } }
+@media (max-width: 560px) { .upcoming__track { grid-auto-columns: 78%; } }
+
+/* placeholder tile shown instead of event media */
+.upcard__media:has(.upcard__tba) { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(18px, 2vw, 30px); text-align: left; }
+.upcard__tba { font: 800 clamp(1.4rem, 2.3vw, 2.6rem)/0.95 var(--f-display); letter-spacing: -0.03em; text-transform: uppercase; color: #fff; }
+
+/* "Discover our events": same hover animations as the top bar tabs (sliding red underline + text glitch) */
+.upcoming__all { position: relative; }
+.upcoming__all::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease); }
+.upcoming__all:hover::after, .upcoming__all:focus-visible::after { transform: scaleX(1); }
+.upcoming__all:hover { color: inherit; }
+/* the arrow nudges the way it points */
+.upcoming__all span { display: inline-block; transition: transform 0.35s var(--ease); }
+.upcoming__all:hover span, .upcoming__all:focus-visible span { transform: translate(5px, -5px); }
+@media (prefers-reduced-motion: reduce) { .upcoming__all span { transition: none; } .upcoming__all:hover span, .upcoming__all:focus-visible span { transform: none; } }
+
+.upcoming__nav[hidden] { display: none; }
+.upcoming__nav[hidden] + .upcoming__track { margin-top: clamp(28px, 4vw, 52px); }
+
+/* hero: the description and its two buttons sit against the right edge of the screen */
+@media (min-width: 861px) {
+  .hero__bottom > div:last-child { justify-self: end; width: -moz-fit-content; width: fit-content; max-width: 100%; }
+}
+@media (min-width: 861px) { .hero__cta .btn { flex: 1 1 auto; } }
+
+/* homepage tagline: 40% smaller than before; the narrower measure keeps the same three lines */
+.hero__tag { font-size: clamp(1.25rem, 2.78vw, 3rem); max-width: 11em; text-align: left; }
+
+/* events page: same layout as the homepage events, with round category filters on the right */
+.upcoming__head h1 { font-size: clamp(2.6rem, 7.2vw, 7rem); }
+.upcoming--page { padding-top: clamp(36px, 5vw, 72px); }
+.upcoming__filters { display: flex; gap: 10px; flex-wrap: wrap; }
+.upcoming__filters button { min-width: 62px; height: 62px; padding: 0 20px; border-radius: 999px; background: transparent; color: var(--ink); border: 1px solid rgba(11, 11, 13, 0.3); font: 700 12px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; transition: border-color 0.25s, color 0.25s, background 0.25s; }
+.upcoming__filters button:hover { background: transparent; border-color: var(--red); color: var(--ink); }
+.upcoming__filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.upcoming__empty { min-width: 280px; padding: 40px 0; font: 400 13px var(--f-mono); text-transform: uppercase; }
+
+/* four category circles: keep them beside the heading, on the right */
+.upcoming--page .upcoming__head { align-items: flex-end; column-gap: 16px; }
+.upcoming--page .upcoming__head h1 { font-size: clamp(2.6rem, 5.7vw, 6rem); }
+.upcoming__filters { margin-left: auto; justify-content: flex-end; gap: 8px; }
+.upcoming__filters button { min-width: 54px; height: 54px; padding: 0 15px; font-size: 11px; }
+@media (max-width: 860px) { .upcoming__filters { margin-left: 0; justify-content: flex-start; } }
+
+/* ---------- homepage scroll animation: words stack in from the right ---------- */
+.ws .wd { display: inline-block; opacity: 0; transform: translate3d(0.35em, 0, 0); }
+.ws.ws-in .wd { opacity: 1; transform: none; transition: opacity 0.8s cubic-bezier(.22, .61, .36, 1), transform 0.8s cubic-bezier(.22, .61, .36, 1); transition-delay: calc(var(--i, 0) * 0.085s); }
+@media (prefers-reduced-motion: reduce) { .ws .wd { opacity: 1; transform: none; transition: none; } }
+
+/* homepage tagline: same animation as the scroll text, words stacking in from the right one by one */
+.hero__tag .tw { transform: translate3d(0.35em, 0, 0); }
+.hero__tag.is-split .tw { animation: tw-side 0.8s cubic-bezier(.22, .61, .36, 1) both; animation-delay: calc(var(--i, 0) * 0.085s); }
+@keyframes tw-side { from { opacity: 0; transform: translate3d(0.35em, 0, 0); } to { opacity: 1; transform: none; } }
+
+/* the same right-to-left word stacking on the About page (tagline and paragraphs) */
+.about__tag .tw { transform: translate3d(0.35em, 0, 0); }
+.about__tag.is-split .tw { animation: tw-side 0.8s cubic-bezier(.22, .61, .36, 1) both; animation-delay: calc(var(--i, 0) * 0.085s); }
+.has-cw .cw { transform: translate3d(0.35em, 0, 0); }
+.has-cw.cw-in .cw { transform: none; transition: opacity 0.7s cubic-bezier(.22, .61, .36, 1), transform 0.7s cubic-bezier(.22, .61, .36, 1); transition-delay: calc(var(--g, 0) * 0.026s); }
+
+/* smaller "See you on the next one" panel */
+.cta-band { --cta-fs: clamp(1.7rem, 4.2vw, 4.2rem); padding-block: clamp(24px, 3.2vw, 48px); }
+.cta-band--sm { --cta-fs: clamp(1.6rem, 3.6vw, 3.6rem); }
+
+/* every page: the red panel is exactly as tall as the animated text bars, on one line */
+.cta-band { --cta-fs: clamp(1.5rem, 3.2vw, 3rem); padding-block: 0; flex-wrap: nowrap; height: calc(var(--cta-fs) * 2 + 2px); }
+.cta-band h2 { line-height: 1; white-space: nowrap; }
+.cta-band h2 br { display: none; }
+.cta-band__star { width: calc(var(--cta-fs) * 1.6); height: calc(var(--cta-fs) * 1.6); }
+@media (max-width: 560px) { .cta-band { --cta-fs: clamp(1.1rem, 5.6vw, 1.5rem); gap: 10px; } }
+
+/* looping video behind the whole first screen: from the top bar down to the first animated text strip */
+.hero__bg { position: absolute; z-index: 0; inset: var(--nav-h) 0 0 0; overflow: hidden; background: #000; }
+.hero__bg video { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* darker towards the bottom so the text on top stays readable */
+.hero__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.35) 100%); }
+.hero .hero__tag, .hero .hero__text { color: #fff; }
+.hero .hero__cta .btn--ink { background: #fff; color: #000; border-color: #fff; }
+.hero .hero__cta .btn--ghost { background: transparent; color: #fff; border-color: #fff; }
+.hero .hero__cta .btn:hover { background: var(--red); color: #000; border-color: var(--red); }
+
+/* translucent top bar: frosted layer behind the logo and tabs (kept on ::before so the full-screen phone menu still works) */
+.nav { background: transparent; border-bottom-color: transparent; transition: border-color 0.3s; }
+.nav::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, 0.55); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); opacity: 0; transition: opacity 0.3s; }
+.nav.is-open { background: var(--red); border-bottom-color: transparent; }
+.nav.is-open::before { display: none; }
+/* the hero video now runs up underneath the bar */
+.hero__bg { top: 0; }
+
+/* fully transparent top bar: nothing behind it at the top of a page; a frosted layer fades in only once
+   page content scrolls underneath, so the tabs stay readable */
+.nav.is-solid { border-bottom-color: rgba(11, 11, 13, 0.14); }
+.nav.is-solid::before { opacity: 1; }
+/* while it floats over the homepage video: white logo and tabs */
+.nav__logo img { transition: filter 0.3s; }
+.nav.on-dark:not(.is-open) .nav__logo img { filter: invert(1); }
+.nav.on-dark:not(.is-open) .menu-toggle { border-color: #fff; }
+.nav.on-dark:not(.is-open) .menu-toggle span { background: #fff; }
+@media (min-width: 861px) {
+  .nav.on-dark .nav__links a:not(.btn) { color: #fff; }
+  .nav.on-dark .nav__links a[aria-current='page'] { background: #fff; color: #000; }
+}
+/* after scrolling: a solid white bar */
+.nav.is-solid::before { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; }
+
+/* ---------- about page header: photo panel with the slogan ---------- */
+.ahero { padding: clamp(8px, 1.4vw, 22px) var(--pad) clamp(8px, 2vw, 28px); }
+.ahero__panel { position: relative; max-width: 1600px; margin: 0 auto; min-height: clamp(440px, 74svh, 720px); display: flex; align-items: center; overflow: hidden; background: var(--ink); }
+.ahero__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 40%; }
+.ahero__panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.62) 55%, rgba(0, 0, 0, 0.45) 100%); }
+.ahero__text { position: relative; z-index: 1; color: #fff; padding: clamp(32px, 6vw, 100px) clamp(20px, 5.4vw, 96px); }
+.ahero__kicker { margin: 0 0 clamp(16px, 2vw, 32px); font: 700 12px var(--f-mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--red); }
+.ahero h1 { margin: 0; }
+.ahero__big { display: block; max-width: 9.2em; font: 800 clamp(3rem, 9vw, 9rem)/0.88 var(--f-display); letter-spacing: -0.045em; text-transform: uppercase; }
+.ahero__serif { display: block; margin-top: 0.08em; font: italic 400 clamp(2.4rem, 6.6vw, 6.6rem)/1 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.02em; }
+/* about header photo runs edge to edge: no white space left or right */
+.ahero { padding-left: 0; padding-right: 0; }
+.ahero__panel { max-width: none; margin: 0; }
+
+/* about: the text block sits in the centre of the page, with the logo above the paragraphs */
+.about { justify-content: center; }
+.about__logo { display: block; width: clamp(180px, 20vw, 300px); height: auto; margin: 0 auto; }
+/* logo comes first: above the tagline and paragraphs */
+.about__logo { order: -2; grid-column: 1 / -1; justify-self: center; }
+/* no divider line under the about header photo */
+.about { border-top: 0; }
+
+/* about header: after "Built around sound." has landed, the second line rises into place as one piece */
+.ahero__big.ws + .ahero__serif { opacity: 0; transform: translate3d(0, 0.35em, 0); transition: opacity 0.9s cubic-bezier(.22, .61, .36, 1), transform 0.9s cubic-bezier(.22, .61, .36, 1); transition-delay: 0.75s; }
+.ahero__big.ws.ws-in + .ahero__serif { opacity: 1; transform: none; }

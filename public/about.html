@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(!s.getItem('nl_seen')){d.classList.add('is-loading','is-covered')}else if(s.getItem('nl_wipe')){d.classList.add('is-covered')}}catch(e){}})();</script>
 <link rel="preload" as="image" href="/assets/logo/nocturne-black.webp" type="image/webp">
 <link rel="stylesheet" href="/css/style.css">
@@ -26,12 +26,18 @@
 <body data-page="about">
 <main id="main" class="page">
 
-  <section class="phead phead--sm">
-    <p class="kicker" data-reveal><span class="kicker__brand">Nocturne Lab /</span> About</p>
-    <h1 class="phead__logo" data-reveal style="--d:.05s"><img src="/assets/logo/nocturne-black.webp" alt="Nocturne Lab — About" width="2000" height="372"></h1>
+  <section class="ahero" aria-labelledby="ahero-title">
+    <div class="ahero__panel">
+      <img class="ahero__img" src="/assets/hero-crowd.webp" alt="" width="736" height="736">
+      <div class="ahero__text">
+        <p class="ahero__kicker">About us</p>
+        <h1 id="ahero-title"><span class="ahero__big">Built around sound.</span> <span class="ahero__serif">Held together by people.</span></h1>
+      </div>
+    </div>
   </section>
 
   <section class="about">
+    <img class="about__logo" src="/assets/logo/nocturne-black.webp" alt="Nocturne Lab" width="2000" height="372">
     <p class="about__tag display">An experience where <em>music</em>, <em>art</em> and <em>people</em> unite.</p>
     <div class="about__copy">
       <p>Nocturne Lab is an independent event organizer curating unconventional art and pioneering music at unique locations and venues.</p>
@@ -44,6 +50,11 @@
   <section class="strip" data-strip="clip-03|clip-01|clip-04" aria-label="Nocturne Lab in motion"></section>
 
   <div class="marquee marquee--ink" data-marquee="Music first — the rest follows"></div>
+
+  <section class="cta-band">
+    <h2 class="display">See you on the <br>next one.</h2>
+    <svg class="cta-band__star" viewBox="0 0 100 100" aria-hidden="true"><use href="#nl-star"/></svg>
+  </section>
 
 </main>
 <script src="/config.js"></script>

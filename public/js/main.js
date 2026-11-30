@@ -93,6 +93,17 @@
   function initNav() {
     const nav = $('#nav');
     const toggle = $('.menu-toggle', nav);
+    // transparent at the top; white over the homepage video; frosted once content scrolls underneath
+    const hero = $('.hero__bg') ? $('.hero') : null;
+    const paint = () => {
+      const limit = hero ? hero.offsetHeight - nav.offsetHeight : 8;
+      const solid = scrollY > limit;
+      nav.classList.toggle('is-solid', solid);
+      nav.classList.toggle('on-dark', !!hero && !solid);
+    };
+    addEventListener('scroll', paint, { passive: true });
+    addEventListener('resize', paint);
+    paint();
     const setOpen = (open) => {
       nav.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
@@ -156,10 +167,8 @@
       el.setAttribute('aria-label', 'Loading Nocturne Lab');
       el.innerHTML = `
         <div class="loader__bg"></div>
-        <div class="loader__frame"><img class="loader__logo" src="/assets/logo/nocturne-chrome.webp" alt="Nocturne Lab" decoding="async"><b></b><b></b><b></b><b></b></div>
-        <div class="loader__bar"></div>
-        
-        <button class="loader__skip" type="button">Skip</button>`;
+        <div class="loader__frame"><img class="loader__logo" src="/assets/logo/nocturne-black.webp" alt="Nocturne Lab" decoding="async"><b></b><b></b><b></b><b></b></div>
+        <div class="loader__bar"></div>`;
       document.body.append(el);
       root.classList.remove('is-covered');
 
@@ -177,7 +186,6 @@
       };
       const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') done(); };
       addEventListener('keydown', onKey);
-      $('.loader__skip', el).addEventListener('click', done);
 
       const logo = $('.loader__logo', el);
       logo.addEventListener('error', () => { logo.replaceWith(Object.assign(document.createElement('div'), { className: 'display', textContent: 'NOCTURNE', style: 'font-size:12vw' })); });
@@ -190,14 +198,31 @@
         // white screen: the chrome wordmark grows from small to its full size, holds, then the screen fades away.
         // (The black screen is only used when moving between pages.) Only transform/opacity are animated.
         const bg = $('.loader__bg', el), frame = $('.loader__frame', el);
+        // where must the logo land? exactly on the homepage logo (same centre, same width)
+        let dx = 0, dy = 0, end = 1;
+        const hero = $('.hero__logo');
+        if (hero && scrollY < 5) {
+          prepareTagline(); // settle the text below first, so the hero logo is already at its final spot
+          const holder = hero.closest('[data-reveal]');
+          if (holder) { holder.style.transition = 'none'; holder.classList.add('is-in'); }
+          // layout offsets ignore the logo's tilt and float animation
+          const centre = (node) => {
+            let x = node.offsetWidth / 2, y = node.offsetHeight / 2;
+            for (let n = node; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+            return { x, y };
+          };
+          const to = centre(hero), from = centre(frame);
+          if (hero.offsetWidth && frame.offsetWidth) { dx = to.x - from.x; dy = to.y - from.y; end = hero.offsetWidth / frame.offsetWidth; }
+        }
+        const at = (x, y, k) => `translate(${x}px, ${y}px) scale(${k}) rotate(-2deg)`;
         const zoom = frame.animate([
-          { offset: 0, opacity: 0, transform: 'scale(.1) rotate(-2deg)', easing: 'cubic-bezier(.16,.8,.2,1)' },
-          { offset: 0.08, opacity: 1, transform: 'scale(.14) rotate(-2deg)', easing: 'cubic-bezier(.16,.8,.2,1)' },
-          { offset: 0.62, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
-          { offset: 0.9, opacity: 1, transform: 'scale(1) rotate(-2deg)' },
-          { offset: 1, opacity: 0, transform: 'scale(1) rotate(-2deg)' },
+          { offset: 0, opacity: 0, transform: at(0, 0, 0.1), easing: 'cubic-bezier(.16,.8,.2,1)' },
+          { offset: 0.08, opacity: 1, transform: at(0, 0, 0.14), easing: 'cubic-bezier(.45,0,.2,1)' },
+          { offset: 0.7, opacity: 1, transform: at(dx, dy, end) },
+          { offset: 0.86, opacity: 1, transform: at(dx, dy, end) },
+          { offset: 1, opacity: 0, transform: at(dx, dy, end) },
         ], { duration: T, fill: 'both' });
-        const wh = bg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: T, fill: 'both' });
+        const wh = bg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: T, fill: 'both' });
         anims.push(zoom, wh);
         zoom.finished.then(done).catch(() => {});
       };
@@ -217,10 +242,30 @@
   }
 
   /* hero tagline: words rise in line by line */
-  function initTagline() {
+  /* homepage (desktop): size the tagline so its letters are exactly as tall as the description + buttons on the right */
+  function matchTagline() {
+    const tag = $('.hero__tag');
+    if (!tag) return;
+    const bottom = tag.parentElement, right = bottom.lastElementChild, text = $('.hero__text', right);
+    tag.style.fontSize = ''; tag.style.marginBottom = '';
+    if (matchMedia('(max-width: 860px)').matches || !text) return;
+    const ts = getComputedStyle(text);
+    // blank space above the first line of capitals in the description
+    const lead = (parseFloat(ts.lineHeight) - parseFloat(ts.fontSize) * 0.7) / 2;
+    // three lines of capitals measure about 2.47 x the font size
+    let size = (right.offsetHeight - lead) / 2.47;
+    const column = parseFloat(getComputedStyle(bottom).gridTemplateColumns) || bottom.clientWidth / 2;
+    size = Math.min(size, column / 11);
+    tag.style.fontSize = size.toFixed(2) + 'px';
+    tag.style.marginBottom = '-0.09em';
+  }
+  let tagTimer;
+  addEventListener('resize', () => { clearTimeout(tagTimer); tagTimer = setTimeout(matchTagline, 150); });
+
+  function prepareTagline() {
     const el = $('.hero__tag, .about__tag');
-    if (!el || el.classList.contains('is-split')) return;
-    if (reduce) { el.classList.add('is-split'); return; }
+    if (!el || el.dataset.prepared || reduce) return;
+    el.dataset.prepared = '1';
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
     for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) nodes.push(n);
     const words = [];
@@ -245,16 +290,29 @@
       s.parentNode.insertBefore(g, prev);
       g.append(prev, s);
     });
+    if (el.classList.contains('hero__tag')) {
+      matchTagline();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(matchTagline);
+    }
+  }
+
+  function initTagline() {
+    const el = $('.hero__tag, .about__tag');
+    if (!el || el.classList.contains('is-split')) return;
+    if (reduce) { el.classList.add('is-split'); return; }
+    prepareTagline();
     let line = -1, top = null;
-    words.forEach((s) => {
+    $$('.tw', el).forEach((s) => {
       const t = s.offsetTop;
       if (top === null || Math.abs(t - top) > 6) { line++; top = t; }
       s.style.setProperty('--l', line);
     });
+    // word order for the homepage stacking animation (the comma arrives together with its word)
+    let word = -1;
+    $$('.tw', el).forEach((s) => { if (!s.dataset.glue) word++; s.style.setProperty('--i', word); });
     void el.offsetWidth;
     el.classList.add('is-split');
     if (el.classList.contains('about__tag')) setTimeout(rectFit, 60);
-    else fitText([el], '.tw', 0.8, 0.75, 1.35, true);
   }
 
   /* about copy: words start spread apart and slide into place, one sentence after another */
@@ -262,7 +320,7 @@
     const box = $('.about__copy');
     if (!box) return;
     if (reduce || !('IntersectionObserver' in window)) return;
-    let s = 0;
+    let s = 0, g = 0;
     $$('p', box).forEach((p) => {
       const text = p.textContent.trim().replace(/\s+/g, ' ');
       p.textContent = '';
@@ -274,6 +332,7 @@
           const sp = document.createElement('span');
           sp.className = 'cw'; sp.textContent = w;
           sp.style.setProperty('--i', i); sp.style.setProperty('--n', words.length); sp.style.setProperty('--s', s);
+          sp.style.setProperty('--g', g++);
           wrap.append(sp, document.createTextNode(' '));
         });
         p.append(wrap);
@@ -534,11 +593,104 @@
       </article>`;
   }
 
+  /* homepage "Upcoming events": a row of poster cards moved with the arrow buttons (or by swiping).
+     Until real events are added to events.json it shows clearly-marked "to be announced" cards. */
+  const TBA = Array.from({ length: 1 }, () => ({ tba: true, venue: 'Venue - TBA', date: null }));
+  function upCard(ev) {
+    // poster image or clip when the event has one; otherwise a "To be announced" text tile
+    const media = ev.poster
+      ? `<img src="${esc(ev.poster)}" alt="" loading="lazy">`
+      : ev.media
+        ? `<video muted loop playsinline preload="none" poster="${poster(ev.media)}" data-src="${vsrc(ev.media)}" aria-hidden="true"></video>`
+        : '<h3 class="upcard__tba">Don\u2019t miss the next one</h3>';
+    const action = ev.ticketUrl
+      ? `<a class="upcard__btn" href="${esc(ev.ticketUrl)}" target="_blank" rel="noopener">Tickets</a>`
+      : '<button class="upcard__btn" type="button" data-open-signup>Notify me</button>';
+    return `
+      <article class="upcard">
+        <div class="upcard__media">${media}</div>
+        <p class="upcard__date">${esc([fmtDate(ev.date), ev.series].filter(Boolean).join(' · '))}</p>
+        <div class="upcard__row">
+          <div>
+            ${ev.tba ? '' : `<h3 class="upcard__title">${esc(ev.title)}</h3>`}
+            <p class="upcard__venue">${esc([ev.venue, ev.city].filter(Boolean).join(', '))}</p>
+          </div>
+          ${action}
+        </div>
+      </article>`;
+  }
+  function initUpcoming(events) {
+    const track = $('[data-up-track]');
+    if (!track) return;
+    // placeholders until real events exist: one per category on the events page, a single one on the homepage
+    const cats = track.dataset.upCategories;
+    const all = events.length ? events : (cats ? cats.split('|').map((series) => ({ ...TBA[0], series })) : TBA);
+    const prev = $('[data-up-prev]'), next = $('[data-up-next]');
+    const sync = () => {
+      prev.parentElement.hidden = track.scrollWidth <= track.clientWidth + 4; // no arrows when there is nothing to scroll
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
+    };
+    const render = (cat) => {
+      const list = cat === 'all' ? all : all.filter((ev) => String(ev.series || '').toLowerCase() === cat);
+      track.innerHTML = list.length ? list.map(upCard).join('') : '<p class="upcoming__empty">Nothing announced here yet.</p>';
+      track.scrollLeft = 0;
+      lazyVideos(track);
+      sync();
+    };
+    const filters = $$('[data-up-filter]');
+    filters.forEach((btn) => btn.addEventListener('click', () => {
+      filters.forEach((o) => o.setAttribute('aria-pressed', String(o === btn)));
+      render(btn.dataset.upFilter);
+    }));
+    const go = (dir) => {
+      const card = track.firstElementChild;
+      const step = card.offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
+      track.scrollBy({ left: dir * step, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    render('all');
+  }
+
+  /* scroll animation (all pages): as text comes into view its words slide in from the right and stack into place,
+     one word after another. Off for reduced motion. */
+  function initScrollFx() {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('ws-in');
+      io.unobserve(en.target);
+    }), { threshold: 0.35, rootMargin: '0px 0px -6% 0px' });
+    $$('.upcoming__kicker, .upcoming__head h1, .upcoming__head h2, .upcoming__all, .cta-band h2, .signup .kicker, .signup h2, .signup__sub, .phead .kicker, .phead h1:not(.phead__logo), .phead__lead, .contact-frame .kicker, .contact-frame h1, .contact-frame .lead, .ccard h3, .ccard p, .ahero__kicker, .ahero__big').forEach((el) => {
+      el.removeAttribute('data-reveal'); // replaces the old fade-up on these lines
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.nodeValue.trim()) nodes.push(n);
+      let i = 0;
+      nodes.forEach((n) => {
+        const frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const w = document.createElement('span');
+          w.className = 'wd'; w.textContent = part; w.style.setProperty('--i', i++);
+          frag.append(w);
+        });
+        n.replaceWith(frag);
+      });
+      el.classList.add('ws');
+      io.observe(el);
+    });
+  }
+
   async function initEvents() {
     const track = $('[data-events-track]');
     const list = $('[data-events-list]');
-    if (!track && !list) return;
+    if (!track && !list && !$('[data-up-track]')) return;
     const events = await loadEvents();
+    initUpcoming(events);
     if (track && !events.length) { lazyVideos(track); }
     if (track && events.length) {
       const end = $('.hpanel--end', track);
@@ -875,10 +1027,16 @@
     s.innerHTML = `<div class="strip__track">${ids.map((i) => tile(i)).join('')}${ids.map((i) => tile(i, true)).join('')}</div>`;
     lazyVideos(s);
   }
+  // hero background video: hold on the still frame for people who prefer reduced motion
+  const heroVideo = $('.hero__bg video');
+  if (heroVideo) {
+    if (reduce) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
+    else heroVideo.play().catch(() => {});
+  }
   initStrip();
   initCopyAnim();
   fitCopy();
-  initEvents().then((n) => { if (!n) $('[data-hscroll]')?.classList.add('is-empty'); initHScroll(); });
+  initEvents().then((n) => { if (!n) $('[data-hscroll]')?.classList.add('is-empty'); initHScroll(); initScrollFx(); });
   initReels();
   initGallery();
 })();
@@ -889,11 +1047,11 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]_#%';
   // only the top bar tabs + Sign up, the hero buttons (Upcoming events / Get updates) and the footer Explore + Reach us links
-  const SEL = '.nav__links a, .hero .btn, .footer__grid > div:nth-child(2) a, .footer__grid > div:nth-child(3) a';
+  const SEL = '.nav__links a, .hero .btn, .footer__grid > div:nth-child(2) a, .footer__grid > div:nth-child(3) a, .upcoming__all, .upcoming__filters button[aria-pressed="false"]';
   const run = new WeakMap();
   const nodesOf = (el) => {
     const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) out.push({ n, orig: n.nodeValue });
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim() && !n.parentElement.closest('[aria-hidden="true"]')) out.push({ n, orig: n.nodeValue });
     return out;
   };
   const glitch = (el) => {
