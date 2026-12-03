@@ -22,7 +22,6 @@
     ['home', '/', 'Home'],
     ['about', '/about', 'About'],
     ['events', '/events', 'Events'],
-    ['media', '/media', 'Media'],
     ['contact', '/contact', 'Contact'],
   ];
 
@@ -97,7 +96,8 @@
     const hero = $('.hero__bg') ? $('.hero') : null;
     const paint = () => {
       const limit = hero ? hero.offsetHeight - nav.offsetHeight : 8;
-      const solid = scrollY > limit;
+      // only the homepage bar is see-through (over its video); every other page keeps a solid white bar
+      const solid = !hero || scrollY > limit;
       nav.classList.toggle('is-solid', solid);
       nav.classList.toggle('on-dark', !!hero && !solid);
     };
@@ -398,7 +398,9 @@
   function rectFit() {
     const grid = $('.about'), tag = $('.about__tag'), box = $('.about__copy');
     if (!grid || !tag || !box) return;
-    if (matchMedia('(max-width: 860px)').matches) { fitText([tag], '.tw', 0.8, 0.75, 1.35, true); fitText($$('p', box), '.cw'); return; }
+    // phones use the stylesheet's plain text (no fitting); tablets get the simpler fitting
+    const isPhone = () => matchMedia('(max-width: 560px)').matches;
+    if (!isPhone() && matchMedia('(max-width: 860px)').matches) { fitText([tag], '.tw', 0.8, 0.75, 1.35, true); fitText($$('p', box), '.cw'); return; }
     const defs = [{ el: tag, sel: '.tw', kMin: 0.8, kMax: 1.25, lsMax: 0.08 }, ...$$('p', box).map((el) => ({ el, sel: '.cw', kMin: 0.85, kMax: 1.2, lsMax: 0.04 }))];
     const lsList = (max) => { const out = []; for (let v = -0.02; v <= max + 1e-9; v += 0.005) out.push(Math.round(v * 1000) / 1000); return out; };
 
@@ -457,6 +459,12 @@
     };
 
     const run = () => {
+      if (isPhone()) {
+        // drop anything set for a wider screen, so the stylesheet decides the phone layout
+        grid.style.gridTemplateColumns = '';
+        defs.forEach(({ el }) => { el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.textAlign = ''; el.style.textAlignLast = ''; });
+        return;
+      }
       if (matchMedia('(max-width: 860px)').matches) { grid.style.gridTemplateColumns = ''; return; }
       measure();
       const cs = getComputedStyle(grid);
@@ -602,7 +610,7 @@
       ? `<img src="${esc(ev.poster)}" alt="" loading="lazy">`
       : ev.media
         ? `<video muted loop playsinline preload="none" poster="${poster(ev.media)}" data-src="${vsrc(ev.media)}" aria-hidden="true"></video>`
-        : '<h3 class="upcard__tba">Don\u2019t miss the next one</h3>';
+        : '<h3 class="upcard__tba">Don\u2019t miss the next one.</h3>';
     const action = ev.ticketUrl
       ? `<a class="upcard__btn" href="${esc(ev.ticketUrl)}" target="_blank" rel="noopener">Tickets</a>`
       : '<button class="upcard__btn" type="button" data-open-signup>Notify me</button>';
@@ -664,7 +672,7 @@
       en.target.classList.add('ws-in');
       io.unobserve(en.target);
     }), { threshold: 0.35, rootMargin: '0px 0px -6% 0px' });
-    $$('.upcoming__kicker, .upcoming__head h1, .upcoming__head h2, .upcoming__all, .cta-band h2, .signup .kicker, .signup h2, .signup__sub, .phead .kicker, .phead h1:not(.phead__logo), .phead__lead, .contact-frame .kicker, .contact-frame h1, .contact-frame .lead, .ccard h3, .ccard p, .ahero__kicker, .ahero__big').forEach((el) => {
+    $$('.upcoming__kicker,.upcoming__head h1, .upcoming__head h2, .upcoming__all, .cta-band h2, .signup .kicker, .signup h2, .signup__sub, .phead .kicker, .phead h1:not(.phead__logo), .phead__lead, .contact-frame .kicker, .contact-frame h1, .contact-frame .lead, .ccard h3, .ccard p, .ahero__kicker, .ahero__big, .ahero__serif').forEach((el) => {
       el.removeAttribute('data-reveal'); // replaces the old fade-up on these lines
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
       for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.nodeValue.trim()) nodes.push(n);
@@ -873,7 +881,7 @@
         showDone(form);
         return;
       }
-      const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const res = await fetch(((window.NL_CONFIG && window.NL_CONFIG.apiBase) || '') + '/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       if (res.status === 400) { const j = await res.json().catch(() => ({})); showErrors(form, j.errors || {}); return; }
       if (res.status === 429) { status.textContent = 'Too many attempts. Please try again in a minute.'; return; }
       if (res.status === 404 || res.status === 405) { saveLocal(data); showDone(form); return; } // static preview, no backend

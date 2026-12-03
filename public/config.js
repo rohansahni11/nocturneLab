@@ -1,5 +1,8 @@
-// Site settings. Paste the Google Apps Script web-app URL here to send sign-ups to a Google Sheet
-// (free, no server needed). Leave it empty to use the Node server's /api/subscribe instead.
+// Site settings.
+// apiBase: address of the sign-up server when it lives on a different domain than the website
+//          (e.g. 'https://api.nocturnelab.in'). Leave empty when one server hosts everything.
+// signupEndpoint: optional Google Apps Script URL (sends sign-ups to a Google Sheet instead). Leave empty to use the server.
 window.NL_CONFIG = {
+  apiBase: '',
   signupEndpoint: '',
 };
